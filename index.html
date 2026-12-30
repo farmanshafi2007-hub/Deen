@@ -1,295 +1,2701 @@
-# Canvas Text
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HALQA-E-TAWHEED ISLAMIYA — Online Islamic Education Platform (PRD v1.0 | Jan 2027)</title>
 
-A 2-file React component from Aceternity UI. Add it to this project so it works and looks exactly like the source below.
+  <!-- Fonts: Amiri (Islamic Naskh), Cormorant Garamond (Editorial Display), Plus Jakarta Sans (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-## Fastest path
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            islamic: ['"Amiri"', 'Georgia', 'serif'],
+          },
+          colors: {
+            ivory: '#FCFBF8',
+            pearl: '#F4F6F3',
+            mist: '#E6ECE8',
+            emeraldDeep: {
+              50: '#F1F7F4',
+              100: '#DCECE4',
+              200: '#B8D9C9',
+              300: '#88BEA6',
+              400: '#539E80',
+              500: '#2A7C5E',
+              600: '#16614A',
+              700: '#0E513F',
+              800: '#0B3E31',
+              900: '#0A2921',
+              950: '#061511',
+            },
+            gold: {
+              100: '#F8F2E2',
+              200: '#EEDFBA',
+              300: '#DEC68E',
+              400: '#C5A462',
+              500: '#A98744',
+              600: '#896B31',
+            },
+          },
+        },
+      },
+    };
+  </script>
 
-If this project has a `components.json` (shadcn), run `npx shadcn@latest add @aceternity/canvas-text-demo`.
-If the command succeeds, only fix import paths to match this project and skip to **Check**. If it fails or there is no `components.json`, build it by hand as below.
-
-## Build it
-
-- Stack: React with TypeScript and Tailwind CSS v4.
-- Install: `clsx`, `tailwind-merge`. Use this project's package manager.
-- Create this file, in this project's usual place for components:
-  - `components/ui/canvas-text.tsx`
-- Keep these exports and their names: `CanvasText`. Other code imports them.
-- It imports `cn` from `@/lib/utils` (clsx + tailwind-merge, so a caller's `className` overrides the defaults). Use the project's helper if it has one; otherwise create it: `export function cn(...inputs: ClassValue[]) { return twMerge(clsx(inputs)); }`.
-- Imports that start with `@/` use the shadcn alias. Rewrite them to this project's alias, and keep the file layout consistent with its conventions (location, naming, formatting).
-- Keep `"use client"` at the top in Next.js App Router projects (it uses state, effects or browser APIs). In other setups it is harmless.
-- Style with the Tailwind utilities exactly as written. They are the design: do not swap them for other values, inline styles or a CSS file.
-
-## Use it
-
-The example below shows how to render it. Put it on a page to see it working:
-- `components/canvas-text-demo.tsx`
-
-## Check
-
-- It type-checks and the page renders with no console errors.
-- It looks and behaves like the source in light and dark mode.
-- Tell me every place where you had to do something differently from the source, and why.
-
-## Source
-
-The reference implementation. Copy it as-is, then apply only the changes listed above.
-
-### `components/canvas-text-demo.tsx`
-
-```tsx
-"use client";
-import { cn } from "@/lib/utils";
-import { CanvasText } from "@/components/ui/canvas-text";
-
-export default function CanvasTextDemo() {
-  return (
-    <div className="flex min-h-80 items-center justify-center p-8">
-      <h2
-        className={cn(
-          "group relative mx-auto mt-4 max-w-2xl text-left text-4xl leading-20 font-bold tracking-tight text-balance text-neutral-600 sm:text-5xl md:text-6xl xl:text-7xl dark:text-neutral-700",
-        )}
-      >
-        Ship landing pages at{" "}
-        <CanvasText
-          text="Lightning Speed"
-          backgroundClassName="bg-blue-600 dark:bg-blue-700"
-          colors={[
-            "rgba(0, 153, 255, 1)",
-            "rgba(0, 153, 255, 0.9)",
-            "rgba(0, 153, 255, 0.8)",
-            "rgba(0, 153, 255, 0.7)",
-            "rgba(0, 153, 255, 0.6)",
-            "rgba(0, 153, 255, 0.5)",
-            "rgba(0, 153, 255, 0.4)",
-            "rgba(0, 153, 255, 0.3)",
-            "rgba(0, 153, 255, 0.2)",
-            "rgba(0, 153, 255, 0.1)",
-          ]}
-          lineGap={4}
-          animationDuration={20}
-        />
-      </h2>
-    </div>
-  );
-}
-```
-
-### `components/ui/canvas-text.tsx`
-
-```tsx
-"use client";
-import { cn } from "@/lib/utils";
-import React, { useEffect, useRef, useState, useCallback } from "react";
-
-interface CanvasTextProps {
-  text: string;
-  className?: string;
-  backgroundClassName?: string;
-  colors?: string[];
-  animationDuration?: number;
-  lineWidth?: number;
-  lineGap?: number;
-  curveIntensity?: number;
-  overlay?: boolean;
-}
-
-function resolveColor(color: string): string {
-  if (color.startsWith("var(")) {
-    const varName = color.slice(4, -1).trim();
-    const resolved = getComputedStyle(document.documentElement)
-      .getPropertyValue(varName)
-      .trim();
-    return resolved || color;
-  }
-  return color;
-}
-
-export function CanvasText({
-  text,
-  className = "",
-  backgroundClassName = "bg-white dark:bg-neutral-950",
-  colors = ["#ff6b6b", "#4ecdc4", "#45b7d1", "#96ceb4", "#ffeaa7", "#dfe6e9"],
-  animationDuration = 5,
-  lineWidth = 1.5,
-  lineGap = 10,
-  curveIntensity = 60,
-  overlay = false,
-}: CanvasTextProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const textRef = useRef<HTMLSpanElement>(null);
-  const bgRef = useRef<HTMLSpanElement>(null);
-  const animationRef = useRef<number>(0);
-  const startTimeRef = useRef<number>(0);
-  const [bgColor, setBgColor] = useState("#0a0a0a");
-  const [resolvedColors, setResolvedColors] = useState<string[]>([]);
-  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
-  const [font, setFont] = useState("");
-
-  const updateColors = useCallback(() => {
-    if (bgRef.current) {
-      const computed = window.getComputedStyle(bgRef.current);
-      setBgColor(computed.backgroundColor);
+  <style>
+    /* =========================================================================
+       1. BASE PALETTE, PURE FEEL & ISLAMIC TYPOGRAPHY
+       ========================================================================= */
+    html, body {
+      background-color: #FCFBF8;
+      color: #10261F;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
-    const resolved = colors.map(resolveColor);
-    setResolvedColors(resolved);
-  }, [colors]);
+    html.dark, html.dark body {
+      background-color: #061511;
+      color: #F4F2ED;
+    }
 
-  useEffect(() => {
-    updateColors();
+    /* Safe horizontal overflow without breaking position: sticky */
+    .page-shell {
+      overflow-x: clip;
+    }
 
-    const observer = new MutationObserver(updateColors);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
+    .islamic-geo-bg {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(197, 164, 98, 0.10) 0%, transparent 56%),
+        url("data:image/svg+xml,%3Csvg width='96' height='96' viewBox='0 0 96 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%230E513F' stroke-opacity='0.045' stroke-width='0.9'%3E%3Cpath d='M48 6L57.5 29.5L81 20L71.5 43.5L95 53L71.5 62.5L81 86L57.5 76.5L48 100L38.5 76.5L15 86L24.5 62.5L1 53L24.5 43.5L15 20L38.5 29.5Z' transform='scale(0.84) translate(9,5)'/%3E%3Ccircle cx='48' cy='48' r='22'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .dark .islamic-geo-bg {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(197, 164, 98, 0.11) 0%, transparent 54%),
+        url("data:image/svg+xml,%3Csvg width='96' height='96' viewBox='0 0 96 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C5A462' stroke-opacity='0.06' stroke-width='0.9'%3E%3Cpath d='M48 6L57.5 29.5L81 20L71.5 43.5L95 53L71.5 62.5L81 86L57.5 76.5L48 100L38.5 76.5L15 86L24.5 62.5L1 53L24.5 43.5L15 20L38.5 29.5Z' transform='scale(0.84) translate(9,5)'/%3E%3Ccircle cx='48' cy='48' r='22'/%3E%3C/g%3E%3C/svg%3E");
+    }
 
-    return () => observer.disconnect();
-  }, [updateColors]);
+    .pure-card {
+      box-shadow: 0 1px 2px rgba(14, 81, 63, 0.04), 0 8px 24px -14px rgba(14, 81, 63, 0.09);
+    }
+    .dark .pure-card {
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px -14px rgba(0, 0, 0, 0.5);
+    }
 
-  useEffect(() => {
-    const textEl = textRef.current;
-    if (!textEl) return;
+    .islamic-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .islamic-divider::before,
+    .islamic-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(197, 164, 98, 0.5), transparent);
+    }
 
-    const updateDimensions = () => {
-      const rect = textEl.getBoundingClientRect();
-      const computed = window.getComputedStyle(textEl);
-      setDimensions({
-        width: Math.ceil(rect.width) || 400,
-        height: Math.ceil(rect.height) || 200,
-      });
-      setFont(
-        `${computed.fontWeight} ${computed.fontSize} ${computed.fontFamily}`,
-      );
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Custom Range Sliders (Chrome, Safari, Firefox Light & Dark) */
+    input[type="range"].hti-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].hti-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #0E513F;
+      border: 2.5px solid #FCFBF8;
+      box-shadow: 0 2px 6px rgba(14, 81, 63, 0.35);
+      cursor: pointer;
+    }
+    .dark input[type="range"].hti-slider::-webkit-slider-thumb {
+      background: #C5A462;
+      border-color: #061511;
+    }
+    input[type="range"].hti-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #0E513F;
+      border: 2.5px solid #FCFBF8;
+      box-shadow: 0 2px 6px rgba(14, 81, 63, 0.35);
+      cursor: pointer;
+    }
+    .dark input[type="range"].hti-slider::-moz-range-thumb {
+      background: #C5A462;
+      border-color: #061511;
+    }
+
+    /* =========================================================================
+       2. ACETERNITY MACBOOK SCROLL (iOS/WebKit-Safe Single-Pass 3D Transforms)
+       ========================================================================= */
+    .mb-track {
+      position: relative;
+      height: 205vh;
+      height: 205svh;
+    }
+    @media (min-width: 768px) {
+      .mb-track {
+        height: 235vh;
+        height: 235svh;
+      }
+    }
+
+    .mb-stage {
+      position: sticky;
+      top: 64px;
+      height: calc(100vh - 64px);
+      height: calc(100svh - 64px);
+      min-height: 460px;
+      overflow: hidden;
+    }
+
+    @media (max-height: 700px) {
+      #mb-stage {
+        padding-top: 0.65rem;
+      }
+      #mb-hero-header h1 {
+        font-size: 1.75rem;
+      }
+    }
+
+    /* Horizontal centering anchor */
+    #mb-scaler-holder {
+      position: relative;
+      width: 100%;
+      height: 1px;
+      overflow: visible;
+    }
+
+    /* Exact 512px (32rem) Aceternity MacBook coordinate space — flat 2D GPU scale (no nested perspective bug) */
+    #mb-scaler {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      margin-left: -256px;
+      width: 512px;
+      transform-origin: center top;
+      will-change: transform;
+    }
+
+    /* Lid area: static angled black back-lid + animated gliding screen */
+    #mb-lid {
+      position: relative;
+      width: 512px;
+      height: 192px;
+      z-index: 30;
+    }
+
+    /* Static angled black back-lid (Aceternity: h-[12rem] w-[32rem] rotateX(-25deg) origin-bottom) */
+    #mb-back-lid {
+      position: relative;
+      z-index: 10;
+      width: 512px;
+      height: 192px;
+      border-radius: 16px;
+      background: #010101;
+      padding: 8px;
+      transform-origin: center bottom;
+      transform: perspective(800px) rotateX(-25deg);
+    }
+
+    .mb-back-lid-inner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: #010101;
+      box-shadow: 0px 2px 0px 2px #171717 inset;
+    }
+
+    /* Animated glass screen (Aceternity: origin-top, peels & slides downward over and below keyboard) */
+    #mb-screen-panel {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 512px;
+      height: 320px;
+      border-radius: 16px;
+      background: #010101;
+      padding: 8px;
+      transform-origin: center top;
+      will-change: transform;
+      z-index: 40;
+      box-shadow: 0 24px 55px -16px rgba(0, 0, 0, 0.55);
+    }
+
+    .mb-screen-surface {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: linear-gradient(155deg, #0B251D 0%, #071914 60%, #0B221B 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    /* Base deck (Aceternity: h-[22rem] w-[32rem] bg-gray-200 dark:bg-[#272729]) */
+    #mb-base-deck {
+      position: relative;
+      z-index: 10;
+      width: 512px;
+      height: 352px;
+      overflow: hidden;
+      border-radius: 16px;
+      background: #E5E7EB;
+      box-shadow: 0 20px 44px -16px rgba(10, 26, 20, 0.28), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+    }
+    .dark #mb-base-deck {
+      background: #272729;
+      box-shadow: 0 26px 56px -16px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.07) inset;
+    }
+
+    .mb-hinge-row {
+      position: relative;
+      height: 40px;
+      width: 100%;
+    }
+    .mb-hinge-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      margin: 0 auto;
+      width: 80%;
+      height: 16px;
+      background: #050505;
+    }
+
+    .mb-deck-mid {
+      position: relative;
+      display: flex;
+      width: 100%;
+    }
+
+    .mb-speaker-col {
+      width: 10%;
+      overflow: hidden;
+      padding: 0 4px;
+    }
+    .mb-speaker-dots {
+      margin-top: 8px;
+      height: 160px;
+      width: 100%;
+      background-image: radial-gradient(circle, #08080A 0.55px, transparent 0.55px);
+      background-size: 3px 3px;
+      opacity: 0.85;
+    }
+
+    /* 6-row Aceternity backlit keyboard */
+    .mb-keypad-col {
+      width: 80%;
+    }
+    #mb-keypad-grid {
+      margin: 0 4px;
+      border-radius: 6px;
+      background: #050505;
+      padding: 4px;
+    }
+
+    .mb-krow {
+      display: flex;
+      width: 100%;
+      gap: 2px;
+      margin-bottom: 2px;
+    }
+    .mb-krow:last-child {
+      margin-bottom: 0;
+    }
+
+    .mb-kbtn-outer {
+      border-radius: 4px;
+      padding: 0.5px;
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 6px 14px -1px rgba(255, 255, 255, 0.34), 0 0 5px rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+    }
+    .mb-kbtn-outer.k-grow {
+      flex: 1 1 0%;
+      min-width: 0;
+    }
+    .mb-kbtn-outer.k-space {
+      flex: 4.6 1 0%;
+      min-width: 112px;
+    }
+
+    .mb-kbtn-cap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 24px;
+      width: 24px;
+      border-radius: 3.5px;
+      background: #0A090D;
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 5px;
+      font-weight: 500;
+      line-height: 1.05;
+      box-shadow: 0px -0.5px 2px 0 #0D0D0F inset, -0.5px 0px 2px 0 #0D0D0F inset;
+      user-select: none;
+    }
+    .mb-kbtn-outer.k-grow .mb-kbtn-cap,
+    .mb-kbtn-outer.k-space .mb-kbtn-cap {
+      width: 100%;
+    }
+    .mb-kbtn-cap.k-cmd { width: 31px; }
+    .mb-kbtn-cap.k-left {
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 0 0 2px 4px;
+    }
+    .mb-kbtn-cap.k-right {
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 0 4px 2px 0;
+    }
+    .mb-kbtn-cap.k-split {
+      justify-content: space-between;
+      padding: 3px;
+    }
+    .mb-kbtn-cap svg {
+      width: 6px;
+      height: 6px;
+      display: block;
+    }
+
+    .mb-touch-id {
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      background: linear-gradient(to bottom, #1f1f23, #000000 55%, #1f1f23);
+      padding: 1px;
+    }
+    .mb-touch-id > span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      background: #050507;
+    }
+
+    .mb-arrow-cluster {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 25px;
+      width: 74px;
+      flex-shrink: 0;
+      gap: 1px;
+    }
+    .mb-arrow-bottom {
+      display: flex;
+      gap: 1px;
+    }
+    .mb-kbtn-cap.k-arrow {
+      height: 11px;
+      width: 23px;
+    }
+
+    .mb-trackpad {
+      margin: 6px auto 0;
+      height: 126px;
+      width: 40%;
+      border-radius: 12px;
+      box-shadow: 0px 0px 1px 1px rgba(0, 0, 0, 0.16) inset;
+    }
+    .dark .mb-trackpad {
+      box-shadow: 0px 0px 1px 1px rgba(255, 255, 255, 0.08) inset, 0px 0px 2px 1px rgba(0, 0, 0, 0.45) inset;
+    }
+
+    .mb-thumb-notch {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      margin: 0 auto;
+      height: 8px;
+      width: 80px;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      background: linear-gradient(to top, #272729, #050505);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mb-track { height: auto !important; }
+      .mb-stage {
+        position: relative !important;
+        top: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        padding-bottom: 3rem !important;
+      }
+      #mb-scaler-holder {
+        height: auto !important;
+        display: flex;
+        justify-content: center;
+      }
+      #mb-scaler {
+        position: relative !important;
+        left: auto !important;
+        margin-left: 0 !important;
+        transform: none !important;
+        max-width: 100%;
+      }
+      #mb-screen-panel {
+        position: relative !important;
+        margin: 12px auto 0;
+        transform: none !important;
+      }
+      #mb-cue-wrap { display: none !important; }
+    }
+  </style>
+</head>
+<body id="top" class="bg-ivory dark:bg-emeraldDeep-950 text-[#10261F] dark:text-[#F4F2ED] transition-colors duration-300">
+  <div class="page-shell">
+    <!-- ================= HEADER / NAVIGATION ================= -->
+    <header class="sticky top-0 z-50 h-16 bg-ivory/95 dark:bg-emeraldDeep-950/95 backdrop-blur-md border-b border-mist/90 dark:border-emeraldDeep-800/80">
+      <div class="max-w-7xl mx-auto h-full px-4 sm:px-8 lg:px-10 flex items-center justify-between gap-3">
+        <!-- Brand Mark -->
+        <a href="#top" class="flex items-center gap-2.5 min-w-0 group">
+          <div class="w-9 h-9 rounded-xl bg-emeraldDeep-700 dark:bg-emeraldDeep-800 border border-gold-400/40 flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-5 h-5 text-gold-300" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2L14.7 6.8L20 5.5L18.1 10.6L22 14.5L16.7 15.6L15.4 21L12 17L8.6 21L7.3 15.6L2 14.5L5.9 10.6L4 5.5L9.3 6.8L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="font-islamic text-base sm:text-lg font-bold leading-none text-emeraldDeep-800 dark:text-[#F8F6F1] truncate">
+              Halqa-e-Tawheed Islamiya
+            </div>
+            <div class="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-500 dark:text-gold-300 mt-0.5">
+              Jan 2027 · PRD v1.0
+            </div>
+          </div>
+        </a>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden lg:flex items-center gap-1 text-xs font-semibold text-[#4A5D56] dark:text-[#B8CCC4]" aria-label="Primary">
+          <a href="#overview" class="nav-link px-3 py-2 rounded-lg hover:text-emeraldDeep-800 dark:hover:text-white transition-colors">Overview</a>
+          <a href="#courses" class="nav-link px-3 py-2 rounded-lg hover:text-emeraldDeep-800 dark:hover:text-white transition-colors">Courses</a>
+          <a href="#journeys" class="nav-link px-3 py-2 rounded-lg hover:text-emeraldDeep-800 dark:hover:text-white transition-colors">Platform</a>
+          <a href="#assessment" class="nav-link px-3 py-2 rounded-lg hover:text-emeraldDeep-800 dark:hover:text-white transition-colors">Assessment</a>
+          <a href="#apply" class="nav-link px-3 py-2 rounded-lg hover:text-emeraldDeep-800 dark:hover:text-white transition-colors">Admissions</a>
+          <a href="#specs" class="nav-link px-3 py-2 rounded-lg hover:text-emeraldDeep-800 dark:hover:text-white transition-colors">Specs</a>
+          <a href="#roadmap" class="nav-link px-3 py-2 rounded-lg hover:text-emeraldDeep-800 dark:hover:text-white transition-colors">Roadmap</a>
+        </nav>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="theme-toggle" type="button" aria-label="Toggle color theme"
+            class="w-9 h-9 rounded-xl bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-700/80 flex items-center justify-center text-emeraldDeep-700 dark:text-gold-300 hover:border-emeraldDeep-400 transition-colors">
+            <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4" /><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+            </svg>
+            <svg id="icon-moon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+            </svg>
+          </button>
+
+          <a href="#apply" class="hidden sm:inline-flex items-center px-3.5 py-2 rounded-xl bg-emeraldDeep-700 hover:bg-emeraldDeep-600 text-white text-xs font-semibold shadow-sm transition-all active:scale-95">
+            Apply Now
+          </a>
+
+          <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false"
+            class="lg:hidden w-9 h-9 rounded-xl bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-700/80 flex items-center justify-center text-emeraldDeep-800 dark:text-[#F4F2ED]">
+            <svg id="menu-icon-open" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+            <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden lg:hidden bg-ivory/95 dark:bg-emeraldDeep-950/95 backdrop-blur-md border-b border-mist dark:border-emeraldDeep-800 px-5 py-4">
+        <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+          <a href="#overview" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-pearl dark:bg-emeraldDeep-900">Overview</a>
+          <a href="#courses" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-pearl dark:bg-emeraldDeep-900">12 Courses</a>
+          <a href="#journeys" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-pearl dark:bg-emeraldDeep-900">Platform</a>
+          <a href="#assessment" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-pearl dark:bg-emeraldDeep-900">Assessment</a>
+          <a href="#apply" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-pearl dark:bg-emeraldDeep-900">Admissions</a>
+          <a href="#specs" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-pearl dark:bg-emeraldDeep-900">PRD Specs</a>
+          <a href="#roadmap" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-pearl dark:bg-emeraldDeep-900 col-span-2">Release Plan</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- ================= HERO: ACETERNITY MACBOOK SCROLL ================= -->
+      <section id="mb-track" class="mb-track islamic-geo-bg border-b border-mist/80 dark:border-emeraldDeep-800/70">
+        <div id="mb-stage" class="mb-stage w-full flex flex-col items-center justify-start pt-5 sm:pt-8 px-3 sm:px-6">
+          <!-- Minimal Apple-Style Hero Header -->
+          <div id="mb-hero-header" class="relative z-30 text-center max-w-xl mx-auto mb-5 sm:mb-7 will-change-transform">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/95 dark:bg-emeraldDeep-900/95 border border-mist dark:border-emeraldDeep-700/80 text-[11px] font-semibold text-emeraldDeep-700 dark:text-gold-200 pure-card mb-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emeraldDeep-500 dark:bg-gold-400"></span>
+              <span>January 2027</span>
+              <span class="text-[#C8C2B5] dark:text-emeraldDeep-600">·</span>
+              <span class="text-[#5C6E67] dark:text-[#A4BDB4] font-medium">PRD v1.0</span>
+            </div>
+
+            <h1 class="font-islamic text-[2rem] sm:text-[3rem] lg:text-[3.4rem] font-bold tracking-[0.015em] leading-[1.03] text-emeraldDeep-800 dark:text-[#F8F6F1]">
+              HALQA-E-TAWHEED <span class="text-gold-500 dark:text-gold-300">ISLAMIYA</span>
+            </h1>
+
+            <p class="mt-2 text-xs sm:text-sm text-[#4A5D56] dark:text-[#C2D4CD] tracking-tight">
+              Online Islamic Education Platform.
+            </p>
+
+            <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+              <a href="#courses" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emeraldDeep-700 hover:bg-emeraldDeep-600 dark:bg-emeraldDeep-500 dark:hover:bg-emeraldDeep-400 text-white text-xs font-semibold shadow-sm transition-all active:scale-95">
+                12 Courses
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+              </a>
+              <a href="#apply" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white dark:bg-emeraldDeep-900 hover:bg-emeraldDeep-50/70 dark:hover:bg-emeraldDeep-800 border border-mist dark:border-emeraldDeep-700 text-emeraldDeep-800 dark:text-[#F4F2ED] text-xs font-semibold transition-all active:scale-95">
+                Apply Online
+              </a>
+            </div>
+          </div>
+
+          <!-- Aceternity MacBook Assembly -->
+          <div id="mb-scaler-holder">
+            <div id="mb-scaler">
+              <!-- LID (Static Angled Black Back-Shell + Animated Gliding Display) -->
+              <div id="mb-lid">
+                <div id="mb-back-lid">
+                  <div class="mb-back-lid-inner">
+                    <svg class="w-4 h-4 text-white/90" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 2L14.7 6.8L20 5.5L18.1 10.6L22 14.5L16.7 15.6L15.4 21L12 17L8.6 21L7.3 15.6L2 14.5L5.9 10.6L4 5.5L9.3 6.8L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                      <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Animated Glass Screen -->
+                <div id="mb-screen-panel">
+                  <div class="mb-screen-surface flex flex-col justify-between p-3 text-[#F4F2ED]">
+                    <!-- Window Top Bar -->
+                    <div class="flex items-center justify-between pb-1.5 border-b border-white/10">
+                      <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-[#FF5F56]/85"></span>
+                        <span class="w-2 h-2 rounded-full bg-[#FFBD2E]/85"></span>
+                        <span class="w-2 h-2 rounded-full bg-[#27C93F]/85"></span>
+                      </div>
+                      <div class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[8px] font-mono text-[#B7CEC5]">
+                        halqa-e-tawheed · prd-v1.0
+                      </div>
+                      <span class="text-[8px] font-semibold uppercase tracking-wider text-gold-300">Jan 2027</span>
+                    </div>
+
+                    <!-- Brand Strip -->
+                    <div class="flex items-center justify-between gap-2 pt-1.5">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-6 h-6 rounded-md bg-emeraldDeep-700/80 border border-gold-400/35 flex items-center justify-center shrink-0">
+                          <svg class="w-3.5 h-3.5 text-gold-300" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 2L14.7 6.8L20 5.5L18.1 10.6L22 14.5L16.7 15.6L15.4 21L12 17L8.6 21L7.3 15.6L2 14.5L5.9 10.6L4 5.5L9.3 6.8L12 2Z" stroke="currentColor" stroke-width="1.6" />
+                          </svg>
+                        </div>
+                        <div class="min-w-0">
+                          <div class="font-islamic text-[12.5px] font-bold leading-none text-white truncate">
+                            HALQA-E-TAWHEED <span class="text-gold-300">ISLAMIYA</span>
+                          </div>
+                          <div class="text-[8px] text-[#9FBAB0] mt-0.5 truncate">
+                            Principal: Umair Ahmad Bhat Al-Salafi
+                          </div>
+                        </div>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full bg-emeraldDeep-700/60 border border-emeraldDeep-400/35 text-[7.5px] font-semibold text-emeraldDeep-200 shrink-0">
+                        Web MVP
+                      </span>
+                    </div>
+
+                    <!-- 4 PRD Metric Cards -->
+                    <div class="grid grid-cols-4 gap-1.5 my-1.5">
+                      <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10">
+                        <div class="text-[6.5px] uppercase tracking-wider text-[#9FBAB0]">Courses</div>
+                        <div class="text-[11.5px] font-bold text-white leading-tight mt-0.5">12</div>
+                        <div class="text-[6.5px] text-[#84A498]">HTI-01 to 12</div>
+                      </div>
+                      <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10">
+                        <div class="text-[6.5px] uppercase tracking-wider text-[#9FBAB0]">One-Time</div>
+                        <div class="text-[10.5px] font-bold text-gold-300 leading-tight mt-0.5">₹399–4,799</div>
+                        <div class="text-[6.5px] text-[#84A498]">Per course</div>
+                      </div>
+                      <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10">
+                        <div class="text-[6.5px] uppercase tracking-wider text-[#9FBAB0]">Pass Mark</div>
+                        <div class="text-[11.5px] font-bold text-white leading-tight mt-0.5">50 / 100</div>
+                        <div class="text-[6.5px] text-[#84A498]">10·20·20·50</div>
+                      </div>
+                      <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10">
+                        <div class="text-[6.5px] uppercase tracking-wider text-[#9FBAB0]">Certificate</div>
+                        <div class="text-[10.5px] font-bold text-white leading-tight mt-0.5">English</div>
+                        <div class="text-[6.5px] text-[#84A498]">Serial ID</div>
+                      </div>
+                    </div>
+
+                    <!-- 4 Interactive Departments -->
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <button type="button" data-dept="Quranic Studies" class="mb-dept-link text-left p-1.5 rounded-lg bg-emeraldDeep-800/55 hover:bg-emeraldDeep-700/70 border border-emeraldDeep-500/25 transition-colors">
+                        <div class="flex items-center justify-between gap-1">
+                          <span class="text-[9px] font-semibold text-white truncate">Quranic Studies</span>
+                          <span class="text-[7px] font-mono text-gold-300 shrink-0">2–12m</span>
+                        </div>
+                        <div class="text-[7px] text-[#9FBAB0] mt-0.5 font-mono">HTI-01 · HTI-02 · HTI-12</div>
+                      </button>
+                      <button type="button" data-dept="Islamic Sciences" class="mb-dept-link text-left p-1.5 rounded-lg bg-gold-500/15 hover:bg-gold-500/25 border border-gold-400/25 transition-colors">
+                        <div class="flex items-center justify-between gap-1">
+                          <span class="text-[9px] font-semibold text-white truncate">Islamic Sciences</span>
+                          <span class="text-[7px] font-mono text-gold-300 shrink-0">2–4m</span>
+                        </div>
+                        <div class="text-[7px] text-[#9FBAB0] mt-0.5 font-mono">HTI-03 · 04 · 05 · 11</div>
+                      </button>
+                      <button type="button" data-dept="Prophetic and Funeral Studies" class="mb-dept-link text-left p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition-colors">
+                        <div class="flex items-center justify-between gap-1">
+                          <span class="text-[9px] font-semibold text-white truncate">Prophetic &amp; Funeral</span>
+                          <span class="text-[7px] font-mono text-gold-300 shrink-0">2m</span>
+                        </div>
+                        <div class="text-[7px] text-[#9FBAB0] mt-0.5 font-mono">HTI-06 · HTI-10</div>
+                      </button>
+                      <button type="button" data-dept="Language, Worship and Character" class="mb-dept-link text-left p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition-colors">
+                        <div class="flex items-center justify-between gap-1">
+                          <span class="text-[9px] font-semibold text-white truncate">Language &amp; Worship</span>
+                          <span class="text-[7px] font-mono text-gold-300 shrink-0">2–3m</span>
+                        </div>
+                        <div class="text-[7px] text-[#9FBAB0] mt-0.5 font-mono">HTI-07 · HTI-08 · HTI-09</div>
+                      </button>
+                    </div>
+
+                    <!-- Bottom Language + CTA Bar -->
+                    <div class="flex items-center justify-between gap-2 pt-1.5 mt-1 border-t border-white/10">
+                      <div class="flex items-center gap-1 overflow-hidden text-[7px] text-[#B7CEC5]">
+                        <span class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10">Urdu</span>
+                        <span class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10">English</span>
+                        <span class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10">Hindi</span>
+                        <span class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10">Arabic</span>
+                        <span class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10">Roman Urdu</span>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <a href="#courses" class="px-2 py-0.5 rounded-md bg-emeraldDeep-600 hover:bg-emeraldDeep-500 text-white text-[7.5px] font-semibold transition-colors">Courses →</a>
+                        <a href="#apply" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/15 text-white text-[7.5px] font-semibold transition-colors">Apply</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BASE DECK (Speakers + 6-Row Backlit Keypad + Trackpad + HTI Seal Badge) -->
+              <div id="mb-base-deck">
+                <div class="mb-hinge-row">
+                  <div class="mb-hinge-bar"></div>
+                </div>
+                <div class="mb-deck-mid">
+                  <div class="mb-speaker-col"><div class="mb-speaker-dots"></div></div>
+                  <div class="mb-keypad-col"><div id="mb-keypad-grid"></div></div>
+                  <div class="mb-speaker-col"><div class="mb-speaker-dots"></div></div>
+                </div>
+                <div class="mb-trackpad"></div>
+                <div class="mb-thumb-notch"></div>
+                <a href="#overview" aria-label="Halqa-e-Tawheed Islamiya Seal" class="absolute bottom-4 left-4 block">
+                  <svg class="w-9 h-9 -rotate-12 transform drop-shadow" viewBox="0 0 56 56" fill="none">
+                    <circle cx="28" cy="28" r="27" fill="#0E513F" stroke="#C5A462" stroke-width="2" />
+                    <path d="M28 11L32.2 19.2L41 17.5L37.8 25.8L44 32L35.4 33.8L33.4 42.5L28 36L22.6 42.5L20.6 33.8L12 32L18.2 25.8L15 17.5L23.8 19.2L28 11Z" stroke="#E2CF9D" stroke-width="1.8" stroke-linejoin="round" />
+                    <circle cx="28" cy="28" r="3.5" fill="#E2CF9D" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Centered Scroll Cue -->
+          <div id="mb-cue-wrap" class="pointer-events-none absolute inset-x-0 bottom-3.5 sm:bottom-5 z-40 flex justify-center transition-opacity duration-300">
+            <button id="mb-scroll-cue" type="button"
+              class="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-emeraldDeep-900/95 border border-mist dark:border-emeraldDeep-700 text-[11px] font-semibold text-emeraldDeep-700 dark:text-gold-200 shadow-sm hover:border-emeraldDeep-400 transition-colors animate-bounce">
+              <span>Scroll to explore</span>
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 1: PRODUCT OVERVIEW & METADATA ================= -->
+      <section id="overview" class="scroll-mt-20 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-24">
+        <div class="max-w-2xl mb-10">
+          <span class="text-xs font-bold uppercase tracking-[0.18em] text-gold-500 dark:text-gold-300">Overview</span>
+          <h2 class="mt-1.5 font-display text-3xl sm:text-4xl font-bold text-emeraldDeep-800 dark:text-[#F8F6F1]">
+            Structured Online Islamic Learning.
+          </h2>
+          <p class="mt-2 text-sm text-[#4A5D56] dark:text-[#B8CCC4]">
+            Discover courses, apply online, pay once, learn live, track progress, and earn English certificates.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+          <div class="p-5 rounded-2xl bg-white dark:bg-emeraldDeep-900/70 border border-mist dark:border-emeraldDeep-800 pure-card">
+            <div class="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-500 dark:text-gold-300">Principal</div>
+            <div class="mt-1 text-sm sm:text-base font-bold text-emeraldDeep-800 dark:text-white">Umair Ahmad Bhat Al-Salafi</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-emeraldDeep-900/70 border border-mist dark:border-emeraldDeep-800 pure-card">
+            <div class="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-500 dark:text-gold-300">Admissions</div>
+            <div class="mt-1 text-sm sm:text-base font-bold text-emeraldDeep-800 dark:text-white">January 2027</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-emeraldDeep-900/70 border border-mist dark:border-emeraldDeep-800 pure-card">
+            <div class="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-500 dark:text-gold-300">Delivery</div>
+            <div class="mt-1 text-sm sm:text-base font-bold text-emeraldDeep-800 dark:text-white">Online · Responsive Web MVP</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-emeraldDeep-900/70 border border-mist dark:border-emeraldDeep-800 pure-card">
+            <div class="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-500 dark:text-gold-300">Fee Model</div>
+            <div class="mt-1 text-sm sm:text-base font-bold text-emeraldDeep-800 dark:text-white">One-Time · ₹399–₹4,799</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-emeraldDeep-900/70 border border-mist dark:border-emeraldDeep-800 pure-card">
+            <div class="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-500 dark:text-gold-300">Certificate</div>
+            <div class="mt-1 text-sm sm:text-base font-bold text-emeraldDeep-800 dark:text-white">English · Verified Serial</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-emeraldDeep-900/70 border border-mist dark:border-emeraldDeep-800 pure-card">
+            <div class="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-500 dark:text-gold-300">Languages</div>
+            <div class="mt-1 text-sm sm:text-base font-bold text-emeraldDeep-800 dark:text-white">Urdu · English · Hindi · Arabic · Roman Urdu</div>
+          </div>
+        </div>
+
+        <div class="mt-5 p-4 rounded-2xl bg-pearl dark:bg-emeraldDeep-900/50 border border-mist dark:border-emeraldDeep-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-xs font-medium">Quranic Reading</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-xs font-medium">Tajweed</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-xs font-medium">Aqeedah</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-xs font-medium">Hadith</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-xs font-medium">Fiqh</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-xs font-medium">Seerah</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-xs font-medium">Arabic</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-xs font-medium">Salah</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-xs font-medium">Janazah</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-xs font-medium">Character</span>
+          </div>
+          <span class="text-[11px] text-[#5E7069] dark:text-[#9EB6AE] lg:text-right shrink-0">
+            Baseline PRD v1.0 · Content primarily in Urdu · Pending institute approval
+          </span>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 5 & APPENDIX A: 12-COURSE CATALOGUE ================= -->
+      <section id="courses" class="scroll-mt-20 border-t border-mist/80 dark:border-emeraldDeep-800/70 bg-pearl/70 dark:bg-emeraldDeep-900/25 py-16 sm:py-24">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-[0.18em] text-gold-500 dark:text-gold-300">Catalogue · Appendix A</span>
+              <h2 class="mt-1.5 font-display text-3xl sm:text-4xl font-bold text-emeraldDeep-800 dark:text-[#F8F6F1]">
+                12 Courses. 4 Departments.
+              </h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl p-1 bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800">
+                <button id="view-cards-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emeraldDeep-700 text-white transition-colors">Cards</button>
+                <button id="view-table-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#4A5D56] dark:text-[#B8CCC4] transition-colors">Table</button>
+              </div>
+              <button id="export-csv-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800 hover:border-emeraldDeep-400 text-xs font-semibold transition-colors">
+                <svg class="w-3.5 h-3.5 text-emeraldDeep-600 dark:text-gold-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+                </svg>
+                CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- Search, Sort & Department Filters -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-5">
+            <div id="dept-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+              <div class="relative">
+                <svg class="w-4 h-4 text-[#6B7E77] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="7" /><path stroke-linecap="round" d="M21 21l-4.35-4.35" />
+                </svg>
+                <input id="course-search" type="search" placeholder="Search code or course..."
+                  class="w-full sm:w-56 pl-9 pr-3 py-2 rounded-xl bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800 text-xs focus:outline-none focus:border-emeraldDeep-500" />
+              </div>
+              <select id="course-sort" aria-label="Sort courses"
+                class="px-3 py-2 rounded-xl bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800 text-xs font-semibold focus:outline-none focus:border-emeraldDeep-500">
+                <option value="code">Code (HTI-01 → 12)</option>
+                <option value="fee-asc">Fee: Low → High</option>
+                <option value="fee-desc">Fee: High → Low</option>
+                <option value="dur-asc">Duration: Short → Long</option>
+                <option value="dur-desc">Duration: Long → Short</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="course-count-label" class="text-xs font-medium text-[#5E7069] dark:text-[#9EB6AE] mb-4">Showing 12 of 12 courses</div>
+
+          <!-- Cards Grid -->
+          <div id="courses-cards-view" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+          <!-- Appendix A Table View -->
+          <div id="courses-table-view" class="hidden overflow-x-auto rounded-2xl bg-white dark:bg-emeraldDeep-900/80 border border-mist dark:border-emeraldDeep-800 pure-card">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-mist dark:border-emeraldDeep-800 text-[10.5px] font-bold uppercase tracking-wider text-gold-500 dark:text-gold-300 bg-pearl/60 dark:bg-emeraldDeep-950/60">
+                  <th class="py-3.5 px-4">Code</th>
+                  <th class="py-3.5 px-4">Course</th>
+                  <th class="py-3.5 px-4 hidden md:table-cell">Department</th>
+                  <th class="py-3.5 px-4">Duration</th>
+                  <th class="py-3.5 px-4">One-Time Fee</th>
+                  <th class="py-3.5 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="courses-table-body" class="divide-y divide-mist/70 dark:divide-emeraldDeep-800/70"></tbody>
+            </table>
+          </div>
+
+          <div class="mt-7 px-4 py-3.5 rounded-2xl bg-white dark:bg-emeraldDeep-900/65 border border-mist dark:border-emeraldDeep-800 text-xs text-[#5E7069] dark:text-[#9EB6AE]">
+            <strong class="text-emeraldDeep-800 dark:text-gold-300 mr-1.5">Record Schema:</strong>
+            Code · Title · Department · Description · Topics · Duration · Fee · Language · Instructor · Prerequisites · Status · Timetable · Materials · Assessment · Certificate
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTIONS 3, 4 & 7: JOURNEYS, ROLES & SCOPE ================= -->
+      <section id="journeys" class="scroll-mt-20 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-24 space-y-14">
+        <div>
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-[0.18em] text-gold-500 dark:text-gold-300">Journeys</span>
+              <h2 class="mt-1.5 font-display text-3xl sm:text-4xl font-bold text-emeraldDeep-800 dark:text-[#F8F6F1]">
+                How It Works.
+              </h2>
+            </div>
+            <div id="journey-tabs" class="inline-flex flex-wrap gap-1.5 p-1 rounded-xl bg-pearl dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800"></div>
+          </div>
+          <div id="journey-steps" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+        </div>
+
+        <div>
+          <div class="mb-5">
+            <span class="text-xs font-bold uppercase tracking-[0.18em] text-gold-500 dark:text-gold-300">Roles</span>
+            <h2 class="mt-1.5 font-display text-3xl font-bold text-emeraldDeep-800 dark:text-[#F8F6F1]">
+              6 Access Levels.
+            </h2>
+          </div>
+          <div id="roles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <div>
+          <div class="mb-5">
+            <span class="text-xs font-bold uppercase tracking-[0.18em] text-gold-500 dark:text-gold-300">MVP Scope</span>
+            <h2 class="mt-1.5 font-display text-3xl font-bold text-emeraldDeep-800 dark:text-[#F8F6F1]">
+              First Release.
+            </h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="p-5 rounded-2xl bg-pearl/70 dark:bg-emeraldDeep-900/65 border border-mist dark:border-emeraldDeep-800">
+              <div class="text-xs font-bold uppercase tracking-[0.12em] text-emeraldDeep-700 dark:text-gold-300">Public Website</div>
+              <p class="mt-1.5 text-xs text-[#4A5D56] dark:text-[#B8CCC4]">Overview, departments, 12-course catalogue, fees, FAQ &amp; contact.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-pearl/70 dark:bg-emeraldDeep-900/65 border border-mist dark:border-emeraldDeep-800">
+              <div class="text-xs font-bold uppercase tracking-[0.12em] text-emeraldDeep-700 dark:text-gold-300">Student Portal</div>
+              <p class="mt-1.5 text-xs text-[#4A5D56] dark:text-[#B8CCC4]">Dashboard, timetable, notices, study files, progress, exams &amp; certificates.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-pearl/70 dark:bg-emeraldDeep-900/65 border border-mist dark:border-emeraldDeep-800">
+              <div class="text-xs font-bold uppercase tracking-[0.12em] text-emeraldDeep-700 dark:text-gold-300">Admin Portal</div>
+              <p class="mt-1.5 text-xs text-[#4A5D56] dark:text-[#B8CCC4]">Role-based control for courses, admissions, fees, classes &amp; audit logs.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-pearl/70 dark:bg-emeraldDeep-900/65 border border-mist dark:border-emeraldDeep-800">
+              <div class="text-xs font-bold uppercase tracking-[0.12em] text-emeraldDeep-700 dark:text-gold-300">Live Classes</div>
+              <p class="mt-1.5 text-xs text-[#4A5D56] dark:text-[#B8CCC4]">Links to approved service (e.g. Google Meet) — no custom video build.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FR-13 & FR-14: GRADING CALCULATOR & CERTIFICATE PREVIEW ================= -->
+      <section id="assessment" class="scroll-mt-20 border-y border-mist/80 dark:border-emeraldDeep-800/70 bg-pearl/70 dark:bg-emeraldDeep-900/25 py-16 sm:py-24">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+            <!-- Interactive Grading Calculator (FR-13) -->
+            <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-emeraldDeep-900/80 border border-mist dark:border-emeraldDeep-800 pure-card flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-xs font-bold uppercase tracking-[0.16em] text-gold-500 dark:text-gold-300">FR-13 · Grading</span>
+                  <button id="grade-reset-btn" type="button" class="text-xs font-semibold text-emeraldDeep-700 dark:text-gold-300 hover:underline">Reset</button>
+                </div>
+                <h3 class="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-emeraldDeep-800 dark:text-white">
+                  Pass Mark: 50 / 100.
+                </h3>
+
+                <div class="mt-6 space-y-5">
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                      <span>Attendance &amp; Participation</span>
+                      <span class="font-mono"><span id="val-att">8</span> / 10</span>
+                    </div>
+                    <input id="g-att" type="range" min="0" max="10" value="8" class="hti-slider w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                      <span>Assignments</span>
+                      <span class="font-mono"><span id="val-asg">15</span> / 20</span>
+                    </div>
+                    <input id="g-asg" type="range" min="0" max="20" value="15" class="hti-slider w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                      <span>Mid-Course Assessment</span>
+                      <span class="font-mono"><span id="val-mid">14</span> / 20</span>
+                    </div>
+                    <input id="g-mid" type="range" min="0" max="20" value="14" class="hti-slider w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                      <span>Final Examination</span>
+                      <span class="font-mono"><span id="val-fin">35</span> / 50</span>
+                    </div>
+                    <input id="g-fin" type="range" min="0" max="50" value="35" class="hti-slider w-full" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-7 pt-5 border-t border-mist dark:border-emeraldDeep-800">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-[11px] uppercase tracking-wider text-[#5E7069] dark:text-[#9EB6AE] font-semibold">Total Score</div>
+                    <div class="font-display text-3xl font-bold text-emeraldDeep-800 dark:text-white">
+                      <span id="grade-total">72</span> <span class="text-base font-sans font-medium text-[#5E7069]">/ 100</span>
+                    </div>
+                  </div>
+                  <span id="grade-badge" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emeraldDeep-100 text-emeraldDeep-800 dark:bg-emeraldDeep-800 dark:text-emeraldDeep-100">
+                    PASS · Eligible
+                  </span>
+                </div>
+                <div class="mt-3 h-2 w-full rounded-full bg-mist dark:bg-emeraldDeep-950 overflow-hidden">
+                  <div id="grade-bar" class="h-full rounded-full bg-emeraldDeep-600 dark:bg-gold-400 transition-all duration-200" style="width: 72%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- English Completion Certificate Template & Verification (FR-14) -->
+            <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-emeraldDeep-900/80 border border-mist dark:border-emeraldDeep-800 pure-card flex flex-col justify-between gap-5">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-[0.16em] text-gold-500 dark:text-gold-300">FR-14 · Certificate</span>
+                  <select id="cert-course-select" aria-label="Preview certificate course"
+                    class="px-3 py-1.5 rounded-lg bg-pearl dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-xs font-semibold"></select>
+                </div>
+                <h3 class="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-emeraldDeep-800 dark:text-white">
+                  English. Verified by Serial.
+                </h3>
+
+                <div class="mt-5 p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#FDFBF6] via-white to-[#F7F3E7] dark:from-[#0A201A] dark:via-[#081A15] dark:to-[#0C261F] border-2 border-gold-300/70 dark:border-gold-500/40 relative text-center overflow-hidden">
+                  <span class="pointer-events-none absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-gold-400/70 rounded-tl-sm" aria-hidden="true"></span>
+                  <span class="pointer-events-none absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-gold-400/70 rounded-tr-sm" aria-hidden="true"></span>
+                  <span class="pointer-events-none absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-gold-400/70 rounded-bl-sm" aria-hidden="true"></span>
+                  <span class="pointer-events-none absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-gold-400/70 rounded-br-sm" aria-hidden="true"></span>
+
+                  <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-gold-600 dark:text-gold-300">
+                    Course Completion Certificate
+                  </div>
+                  <div class="mt-1.5 font-islamic text-xl sm:text-2xl font-bold text-emeraldDeep-800 dark:text-[#F8F6F1]">
+                    HALQA-E-TAWHEED ISLAMIYA
+                  </div>
+                  <div class="mx-auto my-2.5 max-w-[120px] islamic-divider" aria-hidden="true">
+                    <span class="text-gold-500 text-xs">✦</span>
+                  </div>
+                  <p class="text-[11px] text-[#5C6E67] dark:text-[#9EB6AE]">
+                    Student ID <span class="font-mono font-semibold text-emeraldDeep-800 dark:text-gold-200">HTI-2027-001</span> · Completed
+                  </p>
+                  <div id="cert-course-title" class="mt-1.5 font-display text-xl sm:text-2xl font-bold text-emeraldDeep-800 dark:text-gold-200">
+                    HTI-01 · Noorani Qaida
+                  </div>
+                  <div id="cert-course-meta" class="mt-1 text-xs text-[#5C6E67] dark:text-[#A4BDB4]">
+                    2 months · English
+                  </div>
+                  <div class="mt-5 pt-3.5 border-t border-gold-200/80 dark:border-emeraldDeep-800 flex items-end justify-between text-left gap-3">
+                    <div>
+                      <div class="text-[11px] font-bold text-emeraldDeep-800 dark:text-white">Umair Ahmad Bhat Al-Salafi</div>
+                      <div class="text-[10px] text-[#5C6E67] dark:text-[#9EB6AE]">Principal</div>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-[10px] font-mono font-bold text-emeraldDeep-700 dark:text-gold-300" id="cert-serial-preview">HTI-CERT-2027-SAMPLE</div>
+                      <div class="text-[9.5px] text-[#5C6E67] dark:text-[#9EB6AE]">Serial Number</div>
+                    </div>
+                  </div>
+                </div>
+                <p class="mt-2.5 text-[11px] text-[#5E7069] dark:text-[#9EB6AE]">
+                  Institute-issued completion certificate only (not government/university accreditation).
+                </p>
+              </div>
+
+              <div class="pt-4 border-t border-mist dark:border-emeraldDeep-800">
+                <label for="verify-serial-input" class="block text-[11px] font-bold uppercase tracking-wider text-[#5E7069] dark:text-[#9EB6AE] mb-2">
+                  Verify Serial Number
+                </label>
+                <div class="flex gap-2">
+                  <input id="verify-serial-input" type="text" placeholder="Enter serial (e.g. HTI-CERT-2027-001)"
+                    class="flex-1 min-w-0 px-3.5 py-2 rounded-xl bg-pearl dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-xs font-mono focus:outline-none focus:border-emeraldDeep-500" />
+                  <button id="verify-serial-btn" type="button"
+                    class="px-4 py-2 rounded-xl bg-emeraldDeep-700 hover:bg-emeraldDeep-600 text-white text-xs font-semibold shrink-0 transition-colors">
+                    Verify
+                  </button>
+                </div>
+                <div id="verify-result" class="mt-2.5 hidden p-3 rounded-xl text-xs"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ADMISSION, REVIEW QUEUE, AUDIT LOG & SUPPORT (FR-02–05, 17–18) ================= -->
+      <section id="apply" class="scroll-mt-20 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-24">
+        <div class="mb-7">
+          <span class="text-xs font-bold uppercase tracking-[0.18em] text-gold-500 dark:text-gold-300">FR-02–05 · FR-17–18</span>
+          <h2 class="mt-1.5 font-display text-3xl sm:text-4xl font-bold text-emeraldDeep-800 dark:text-[#F8F6F1]">
+            Admissions &amp; Operations.
+          </h2>
+        </div>
+
+        <!-- Tabs -->
+        <div id="ops-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-5"></div>
+
+        <!-- Panel 1: Online Admission Application (FR-02) -->
+        <div id="ops-panel-apply" class="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 sm:p-8 rounded-3xl bg-white dark:bg-emeraldDeep-900/75 border border-mist dark:border-emeraldDeep-800 pure-card">
+          <form id="admission-form" class="lg:col-span-7 space-y-4" novalidate>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="app-name" class="block text-xs font-semibold mb-1.5">Applicant Name</label>
+                <input id="app-name" type="text" required placeholder="Full name"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-pearl/70 dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-sm focus:outline-none focus:border-emeraldDeep-500" />
+              </div>
+              <div>
+                <label for="app-contact" class="block text-xs font-semibold mb-1.5">Email or Phone</label>
+                <input id="app-contact" type="text" required placeholder="Contact details"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-pearl/70 dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-sm focus:outline-none focus:border-emeraldDeep-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="app-course" class="block text-xs font-semibold mb-1.5">Select Course</label>
+                <select id="app-course" class="w-full px-3.5 py-2.5 rounded-xl bg-pearl/70 dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-sm font-medium focus:outline-none focus:border-emeraldDeep-500"></select>
+              </div>
+              <div>
+                <label for="app-lang" class="block text-xs font-semibold mb-1.5">Preferred Teaching Language</label>
+                <select id="app-lang" class="w-full px-3.5 py-2.5 rounded-xl bg-pearl/70 dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-sm font-medium focus:outline-none focus:border-emeraldDeep-500">
+                  <option value="Urdu">Urdu</option>
+                  <option value="English">English</option>
+                  <option value="Hindi">Hindi</option>
+                  <option value="Arabic">Arabic</option>
+                  <option value="Roman Urdu">Roman Urdu</option>
+                </select>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-[#5E7069] dark:text-[#9EB6AE]">
+              Session preview · Only essential admission data collected (Sec. 8).
+            </p>
+            <div id="app-form-error" class="hidden text-xs font-semibold text-red-600 dark:text-red-400"></div>
+            <button type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emeraldDeep-700 hover:bg-emeraldDeep-600 text-white text-sm font-semibold shadow-sm transition-all active:scale-95">
+              Submit Application
+            </button>
+          </form>
+
+          <div class="lg:col-span-5 space-y-4">
+            <div class="p-5 rounded-2xl bg-pearl/80 dark:bg-emeraldDeep-950/70 border border-mist dark:border-emeraldDeep-800">
+              <div class="text-[11px] font-bold uppercase tracking-[0.14em] text-gold-500 dark:text-gold-300">Selected Course</div>
+              <div id="app-summary-title" class="mt-2 font-display text-xl font-bold text-emeraldDeep-800 dark:text-white">HTI-01 · Noorani Qaida</div>
+              <div class="mt-3 grid grid-cols-2 gap-3 text-xs">
+                <div class="p-3 rounded-xl bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800">
+                  <div class="text-[#5E7069] dark:text-[#9EB6AE]">Duration</div>
+                  <div id="app-summary-dur" class="mt-0.5 font-bold text-emeraldDeep-800 dark:text-white">2 months</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800">
+                  <div class="text-[#5E7069] dark:text-[#9EB6AE]">One-Time Fee</div>
+                  <div id="app-summary-fee" class="mt-0.5 font-bold text-emeraldDeep-800 dark:text-gold-300">₹399</div>
+                </div>
+              </div>
+              <p class="mt-3 text-[11px] text-[#5E7069] dark:text-[#9EB6AE]">
+                Activates after approval + verified payment or authorized waiver.
+              </p>
+            </div>
+
+            <div id="app-confirmation" class="hidden p-5 rounded-2xl bg-emeraldDeep-50 dark:bg-emeraldDeep-950 border border-emeraldDeep-300 dark:border-emeraldDeep-700">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emeraldDeep-700 dark:text-gold-300">Submitted</div>
+              <div class="mt-1 text-xs text-[#4A5D56] dark:text-[#B8CCC4]">Application Reference:</div>
+              <div class="mt-1.5 flex items-center justify-between gap-2">
+                <code id="app-ref-display" class="text-sm font-mono font-bold text-emeraldDeep-800 dark:text-white">HTI-APP-2027-001</code>
+                <button id="copy-ref-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-700 text-[11px] font-semibold">Copy</button>
+              </div>
+              <button id="goto-queue-btn" type="button" class="mt-3 w-full py-2 rounded-xl bg-emeraldDeep-700 hover:bg-emeraldDeep-600 text-white text-xs font-semibold transition-colors">
+                Open Admin Review Queue →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Admin Review Queue (FR-03, FR-04, FR-05, FR-14) -->
+        <div id="ops-panel-queue" class="hidden p-6 sm:p-8 rounded-3xl bg-white dark:bg-emeraldDeep-900/75 border border-mist dark:border-emeraldDeep-800 pure-card">
+          <div id="queue-list" class="space-y-4"></div>
+        </div>
+
+        <!-- Panel 3: Audit History (FR-17) -->
+        <div id="ops-panel-audit" class="hidden p-6 sm:p-8 rounded-3xl bg-white dark:bg-emeraldDeep-900/75 border border-mist dark:border-emeraldDeep-800 pure-card">
+          <div id="audit-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Panel 4: Help & Contact (FR-18) -->
+        <div id="ops-panel-support" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 sm:p-8 rounded-3xl bg-white dark:bg-emeraldDeep-900/75 border border-mist dark:border-emeraldDeep-800 pure-card">
+          <div class="lg:col-span-5 space-y-3">
+            <div class="p-4 rounded-2xl bg-pearl dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-gold-500 dark:text-gold-300">Official Institute Contact</div>
+              <p class="mt-1.5 text-xs text-[#4A5D56] dark:text-[#B8CCC4]">
+                Official email, phone/WhatsApp, domain &amp; support hours to be confirmed before launch (Sec. 13).
+              </p>
+              <div class="mt-3 text-xs font-semibold text-emeraldDeep-800 dark:text-white">
+                Principal: Umair Ahmad Bhat Al-Salafi
+              </div>
+            </div>
+            <div id="support-list" class="space-y-2"></div>
+          </div>
+
+          <form id="support-form" class="lg:col-span-7 space-y-4" novalidate>
+            <div>
+              <label for="sup-name" class="block text-xs font-semibold mb-1.5">Your Name</label>
+              <input id="sup-name" type="text" required placeholder="Name"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-pearl/70 dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-sm focus:outline-none focus:border-emeraldDeep-500" />
+            </div>
+            <div>
+              <label for="sup-msg" class="block text-xs font-semibold mb-1.5">Support Query</label>
+              <textarea id="sup-msg" rows="3" required placeholder="Admission, course, fee or technical query..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-pearl/70 dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-sm focus:outline-none focus:border-emeraldDeep-500"></textarea>
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emeraldDeep-700 hover:bg-emeraldDeep-600 text-white text-sm font-semibold transition-all active:scale-95">
+              Log Support Query
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= SYSTEM SPECS & GOVERNANCE HUB ================= -->
+      <section id="specs" class="scroll-mt-20 border-t border-mist/80 dark:border-emeraldDeep-800/70 bg-pearl/70 dark:bg-emeraldDeep-900/25 py-16 sm:py-24">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+          <div class="mb-6">
+            <span class="text-xs font-bold uppercase tracking-[0.18em] text-gold-500 dark:text-gold-300">PRD Reference</span>
+            <h2 class="mt-1.5 font-display text-3xl sm:text-4xl font-bold text-emeraldDeep-800 dark:text-[#F8F6F1]">
+              Specifications.
+            </h2>
+          </div>
+
+          <div id="spec-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-5"></div>
+          <div id="spec-content" class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-emeraldDeep-900/75 border border-mist dark:border-emeraldDeep-800 pure-card"></div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 15: RELEASE PLAN ================= -->
+      <section id="roadmap" class="scroll-mt-20 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-24">
+        <div class="mb-8">
+          <span class="text-xs font-bold uppercase tracking-[0.18em] text-gold-500 dark:text-gold-300">Section 15</span>
+          <h2 class="mt-1.5 font-display text-3xl sm:text-4xl font-bold text-emeraldDeep-800 dark:text-[#F8F6F1]">
+            Release Plan.
+          </h2>
+        </div>
+        <div id="phases-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+    </main>
+
+    <!-- ================= SECTION 16: FOOTER, DOCUMENT CONTROL & CREDIT ================= -->
+    <footer class="border-t border-mist dark:border-emeraldDeep-800 bg-pearl dark:bg-emeraldDeep-950 py-12">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-5 pb-7 border-b border-mist dark:border-emeraldDeep-800">
+          <div>
+            <div class="font-islamic text-2xl font-bold text-emeraldDeep-800 dark:text-[#F8F6F1]">
+              HALQA-E-TAWHEED <span class="text-gold-500 dark:text-gold-300">ISLAMIYA</span>
+            </div>
+            <p class="mt-1 text-xs text-[#5E7069] dark:text-[#9EB6AE]">
+              Principal: Umair Ahmad Bhat Al-Salafi · PRD v1.0 · Target: January 2027
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-3 py-1.5 rounded-xl bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800 font-semibold">Baseline for Review</span>
+            <a href="#top" class="px-3 py-1.5 rounded-xl bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800 font-semibold text-emeraldDeep-700 dark:text-gold-300 hover:border-emeraldDeep-400 transition-colors">Top ↑</a>
+          </div>
+        </div>
+
+        <!-- Developer Credit & Assistance Contact -->
+        <div class="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[#42554E] dark:text-[#BFD1CA]">
+            <span>
+              Made by
+              <a href="https://forgesoftwares.in" target="_blank" rel="noopener noreferrer"
+                class="font-bold text-emeraldDeep-800 dark:text-gold-300 hover:underline">forgesoftwares.in</a>
+            </span>
+            <span class="text-[#C8C2B5] dark:text-emeraldDeep-700">·</span>
+            <span class="inline-flex items-center gap-1.5">
+              Contact for assistance:
+              <a href="tel:9697430658" class="font-mono font-bold text-emeraldDeep-800 dark:text-white hover:underline">9697430658</a>
+              <button id="copy-assist-btn" type="button" aria-label="Copy assistance phone number"
+                class="px-2 py-0.5 rounded-md bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800 text-[10px] font-semibold hover:border-emeraldDeep-400 transition-colors">Copy</button>
+            </span>
+          </div>
+          <p class="text-[11px] text-[#5E7069] dark:text-[#9EB6AE]">
+            Requirements, fees &amp; choices subject to institute confirmation.
+          </p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= COURSE DETAIL SLIDE-OVER DRAWER ================= -->
+  <div id="course-drawer" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div id="drawer-backdrop" class="absolute inset-0 bg-emeraldDeep-950/55 backdrop-blur-sm opacity-0 transition-opacity duration-200"></div>
+    <div id="drawer-panel" class="absolute inset-y-0 right-0 w-full max-w-md bg-ivory dark:bg-emeraldDeep-950 border-l border-mist dark:border-emeraldDeep-800 shadow-2xl flex flex-col translate-x-full transition-transform duration-250">
+      <div class="p-5 border-b border-mist dark:border-emeraldDeep-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span id="drawer-code" class="px-2.5 py-1 rounded-lg bg-emeraldDeep-700 text-white text-xs font-mono font-bold">HTI-01</span>
+          <span id="drawer-dept" class="text-xs font-semibold text-gold-600 dark:text-gold-300">Quranic Studies</span>
+        </div>
+        <button id="drawer-close" type="button" aria-label="Close details"
+          class="w-8 h-8 rounded-lg bg-pearl dark:bg-emeraldDeep-900 flex items-center justify-center hover:bg-mist dark:hover:bg-emeraldDeep-800">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto flex-1 space-y-5">
+        <div>
+          <h3 id="drawer-title" class="font-display text-2xl font-bold text-emeraldDeep-800 dark:text-white">Noorani Qaida</h3>
+          <p id="drawer-desc" class="mt-1.5 text-xs text-[#4A5D56] dark:text-[#B8CCC4]"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800">
+            <div class="text-[#5E7069] dark:text-[#9EB6AE]">One-Time Fee</div>
+            <div id="drawer-fee" class="mt-0.5 text-base font-bold text-emeraldDeep-800 dark:text-gold-300">₹399</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800">
+            <div class="text-[#5E7069] dark:text-[#9EB6AE]">Duration</div>
+            <div id="drawer-duration" class="mt-0.5 text-base font-bold text-emeraldDeep-800 dark:text-white">2 months</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800">
+            <div class="text-[#5E7069] dark:text-[#9EB6AE]">Teaching Languages</div>
+            <div id="drawer-lang" class="mt-0.5 font-semibold">Urdu, English, Hindi, Arabic, Roman Urdu</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800">
+            <div class="text-[#5E7069] dark:text-[#9EB6AE]">Admission Status</div>
+            <div id="drawer-status" class="mt-0.5 font-semibold text-emeraldDeep-700 dark:text-gold-300">Opens January 2027</div>
+          </div>
+        </div>
+
+        <div id="drawer-integrity-box" class="hidden p-4 rounded-xl bg-gold-100/75 dark:bg-gold-500/10 border border-gold-300/70 dark:border-gold-400/30 text-xs">
+          <div class="font-bold text-gold-600 dark:text-gold-300 mb-1">Academic Integrity Note (Sec. 10)</div>
+          <p id="drawer-integrity-text" class="text-[#4A5D56] dark:text-[#D5DFDA]"></p>
+        </div>
+
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-gold-500 dark:text-gold-300 mb-2">PRD Catalogue Fields</div>
+          <div id="drawer-schema-list" class="grid grid-cols-1 gap-1.5 text-xs"></div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-mist dark:border-emeraldDeep-800 flex gap-2.5">
+        <button id="drawer-apply-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-emeraldDeep-700 hover:bg-emeraldDeep-600 text-white text-xs font-semibold transition-colors">
+          Apply for This Course
+        </button>
+        <button id="drawer-close-btn" type="button" class="px-4 py-2.5 rounded-xl bg-pearl dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800 text-xs font-semibold">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ================= APPLICATION LOGIC ================= -->
+  <script>
+    'use strict';
+
+    /* =========================================================================
+       1. STRICT PRD v1.0 DATA (ZERO INVENTED CONTENT)
+       ========================================================================= */
+    const COURSES = [
+      { code: 'HTI-01', title: 'Noorani Qaida', dept: 'Quranic Studies', duration: '2 months', months: 2, fee: 399, feeDisplay: '₹399', integrity: null },
+      { code: 'HTI-02', title: 'Quran & Tajweed', dept: 'Quranic Studies', duration: '3 months', months: 3, fee: 899, feeDisplay: '₹899', integrity: null },
+      { code: 'HTI-03', title: 'Islamic Aqeedah', dept: 'Islamic Sciences', duration: '2 months', months: 2, fee: 599, feeDisplay: '₹599', integrity: null },
+      { code: 'HTI-04', title: 'Introduction to Hadith', dept: 'Islamic Sciences', duration: '2 months', months: 2, fee: 599, feeDisplay: '₹599', integrity: 'Syllabus lists Hadith topics only. Full Arabic texts, references, translations & explanations must be verified before publication.' },
+      { code: 'HTI-05', title: 'Basic Islamic Fiqh', dept: 'Islamic Sciences', duration: '3 months', months: 3, fee: 899, feeDisplay: '₹899', integrity: 'Materials must identify evidence & scholarly positions clearly and handle recognized differences respectfully.' },
+      { code: 'HTI-06', title: 'Seerah of Prophet Muhammad ﷺ', dept: 'Prophetic and Funeral Studies', duration: '2 months', months: 2, fee: 599, feeDisplay: '₹599', integrity: null },
+      { code: 'HTI-07', title: 'Basic Arabic Language', dept: 'Language, Worship and Character', duration: '3 months', months: 3, fee: 1199, feeDisplay: '₹1,199', integrity: null },
+      { code: 'HTI-08', title: 'Islamic Akhlaq & Tarbiyah', dept: 'Language, Worship and Character', duration: '2 months', months: 2, fee: 399, feeDisplay: '₹399', integrity: null },
+      { code: 'HTI-09', title: 'Complete Salah', dept: 'Language, Worship and Character', duration: '3 months', months: 3, fee: 899, feeDisplay: '₹899', integrity: null },
+      { code: 'HTI-10', title: 'Janazah & Burial', dept: 'Prophetic and Funeral Studies', duration: '2 months', months: 2, fee: 599, feeDisplay: '₹599', integrity: null },
+      { code: 'HTI-11', title: 'Arbaeen Nawawi', dept: 'Islamic Sciences', duration: '4 months', months: 4, fee: 1599, feeDisplay: '₹1,599', integrity: 'Syllabus currently lists 20 topic entries. Complete lesson sequence & verified texts must be finalized before full-collection marketing.' },
+      { code: 'HTI-12', title: 'Quran Surah Studies', dept: 'Quranic Studies', duration: '12 months', months: 12, fee: 4799, feeDisplay: '₹4,799', integrity: 'Syllabus lists 114 Surah names only. Verified Quran text, translations & Tafseer materials must be sourced and reviewed prior to publication.' }
+    ];
+
+    const DEPARTMENTS = [
+      'All',
+      'Quranic Studies',
+      'Islamic Sciences',
+      'Prophetic and Funeral Studies',
+      'Language, Worship and Character'
+    ];
+
+    const JOURNEYS = {
+      admission: {
+        label: 'Admission',
+        steps: [
+          'Visit Website', 'Browse Course', 'Open Details', 'Submit Form', 'Get Reference',
+          'Institute Review', 'Receive Approval', 'Pay One-Time Fee', 'Student ID Active', 'Open Dashboard'
+        ]
+      },
+      learning: {
+        label: 'Learning',
+        steps: [
+          'Sign In', 'Open Course', 'Check Timetable & Notices', 'Join Live Class',
+          'Study Materials', 'Track Progress', 'Submit Assignments', 'Take Assessments', 'View Result'
+        ]
+      },
+      certificate: {
+        label: 'Certificate',
+        steps: [
+          'Complete Lessons', 'Meet Attendance & Exam Rules', 'Staff Verification',
+          'English Certificate Issued', 'View / Download', 'Verify Unique Serial'
+        ]
+      }
     };
 
-    updateDimensions();
+    const ROLES = [
+      { title: 'Visitor', desc: 'Browse catalogue, fees, durations, admission guide & contact.' },
+      { title: 'Applicant', desc: 'Submit online application, select course & track status.' },
+      { title: 'Student', desc: 'Access courses, timetable, notices, materials, progress, exams & certificates.' },
+      { title: 'Instructor', desc: 'Share materials, record attendance, post assignments & enter marks.' },
+      { title: 'Administrator', desc: 'Manage courses, admissions, IDs, fees, schedules, exams & certificates.' },
+      { title: 'Principal / Super Admin', desc: 'Full oversight, admin permissions, official settings & notices.' }
+    ];
 
-    const resizeObserver = new ResizeObserver(updateDimensions);
-    resizeObserver.observe(textEl);
+    const FR_LIST = [
+      ['FR-01', 'Course Catalogue', 'Search & filter 12 courses by department with fee, duration, language & status.'],
+      ['FR-02', 'Admission Application', 'Online form generating an application reference & submission confirmation.'],
+      ['FR-03', 'Application Review', 'Approve, reject or request corrections with internal reason/note.'],
+      ['FR-04', 'Student Account & ID', 'Assign unique non-sensitive Student ID (e.g. HTI-2027-001) on approval.'],
+      ['FR-05', 'One-Time Payment', 'Record full fee; activate course only after verified payment or waiver.'],
+      ['FR-06', 'Student Dashboard', 'Profile, ID, enrolled courses, payment status, next class, notices & tasks.'],
+      ['FR-07', 'Timetable', 'Manage schedules by course; display updates & cancellations.'],
+      ['FR-08', 'Announcements', 'Publish notices to all students, a course or a selected group.'],
+      ['FR-09', 'Lessons & Materials', 'Upload/link PDFs, audio & video strictly for enrolled students.'],
+      ['FR-10', 'Progress Tracking', 'Track lessons as not started, in progress or completed.'],
+      ['FR-11', 'Attendance', 'Instructors record class attendance; students view personal record.'],
+      ['FR-12', 'Assignments', 'Publish due dates & submission types; submit work & view feedback.'],
+      ['FR-13', 'Assessments & Results', '10 attendance + 20 assignments + 20 mid-course + 50 final; pass 50/100.'],
+      ['FR-14', 'Certificates', 'English completion certificate with unique serial & online verification.'],
+      ['FR-15', 'Notifications', 'Alerts for status, fees, timetable, notices, deadlines, results & certificates.'],
+      ['FR-16', 'Admin Management', 'Unified management of users, roles, courses, fees, schedules & records.'],
+      ['FR-17', 'Audit History', 'Timestamped logs for fee edits, approvals, payments, marks & certificates.'],
+      ['FR-18', 'Help & Contact', 'Official institute contact channels & support query intake.']
+    ];
 
-    return () => resizeObserver.disconnect();
-  }, [text, className]);
+    const NFR_LIST = [
+      ['Responsive Design', 'Works smoothly on mobile, tablet & desktop screens.'],
+      ['Accessibility', 'Clear navigation, readable typography, simple forms & clear errors.'],
+      ['Performance', 'Fast on mobile data with clear file download states.'],
+      ['Security', 'Encrypted connections, role-based access, safe passwords & validation.'],
+      ['Privacy', 'Minimal data collection, privacy notice & restricted student records.'],
+      ['Reliability', 'Regular backups for core records; prevent silent overwrites.'],
+      ['Localization', 'Support all 5 teaching languages; selectable UI where translated.'],
+      ['Maintainability', 'Admins edit courses, fees, dates & notices without developers.']
+    ];
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (
-      !canvas ||
-      resolvedColors.length === 0 ||
-      dimensions.width === 0 ||
-      !font
-    )
-      return;
+    const OUT_OF_SCOPE = [
+      'Custom live-video conferencing',
+      'Public social feed / community network',
+      'Native iOS & Android apps (initial release)',
+      'Automated AI religious answers',
+      'Degree or government-recognition claims',
+      'Advanced analytics & multi-institute tenancy',
+      'Full Quran/Hadith digital library (unless specified)'
+    ];
 
-    const ctx = canvas.getContext("2d", { alpha: true });
-    if (!ctx) return;
+    const OPTIONAL_LATER = [
+      'Native Android/iOS apps',
+      'Offline lesson access',
+      'Quizzes & discussion forums',
+      'Parent/guardian accounts',
+      'Multi-instructor scheduling',
+      'Automated payment reconciliation & expanded analytics'
+    ];
 
-    const { width, height } = dimensions;
-    const dpr = window.devicePixelRatio || 1;
+    const INTEGRITY_ITEMS = [
+      ['Quran & Tafseer', '114 Surah names listed only; source & review verified Quran text, translations & Tafseer first.'],
+      ['Hadith', 'Topics listed only; verify full Arabic texts, references, translations & explanations before launch.'],
+      ['Arbaeen Nawawi', '20 entries listed currently; complete full sequence & verified texts before full-collection marketing.'],
+      ['Fiqh', 'Cite evidence & scholarly positions clearly; handle recognized differences respectfully.'],
+      ['Content Approval', 'Qualified reviewer must approve all religious materials prior to student access.']
+    ];
 
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
+    const ACCEPTANCE_CRITERIA = [
+      'All 12 courses live with accurate code, title, duration, fee & outline.',
+      'Online application generates reference; admin reviews & updates status.',
+      'Approved applicant enrolls after verified payment or authorized waiver.',
+      'Student signs in to view enrolled course, timetable, notices & files.',
+      'Instructor publishes resources, records attendance & posts assignments.',
+      'Marks calculate total & pass/fail automatically under 50/100 rules.',
+      'Eligible student gets English certificate with unique serial; role-protected.',
+      'Strict role isolation across students, instructors & administrators.'
+    ];
 
-    ctx.font = font;
-    const metrics = ctx.measureText(text);
-    const ascent = metrics.actualBoundingBoxAscent;
-    const descent = metrics.actualBoundingBoxDescent;
-    const baselineY = (height + ascent - descent) / 2;
+    const OPEN_DECISIONS = [
+      ['Brand Assets', 'Finalize official logo, colors & visual identity rules.'],
+      ['Contact Details', 'Confirm official email, phone/WhatsApp, domain & hours.'],
+      ['Admission Form', 'Finalize required student fields & documents.'],
+      ['Payment', 'Select gateway, verification flow, refund rules & receipts.'],
+      ['Class Delivery', 'Confirm Google Meet (or alternative) & recording policy.'],
+      ['Hosting', 'Select hosting, domain, backups & technical owner.'],
+      ['Language', 'Define launch UI languages vs. teaching-material languages.'],
+      ['Course Readiness', 'Approve lesson plans, instructors & verified sources pre-launch.']
+    ];
 
-    const numLines = Math.floor(height / lineGap) + 10;
-    startTimeRef.current = performance.now();
+    const RISKS = [
+      ['Incomplete content', 'Open courses only after verified materials & assessment plans pass review.'],
+      ['Payment disputes', 'Publish clear one-time fees, receipts, refund terms & manual support.'],
+      ['Unauthorized access', 'Enforce RBAC, secure sign-in, backups & audit logging.'],
+      ['Accreditation claims', 'Label strictly as institute completion certificates — never degrees.'],
+      ['Low bandwidth', 'Optimize pages/PDFs for mobile data with clear file sizes.']
+    ];
 
-    const animate = (currentTime: number) => {
-      const elapsed = (currentTime - startTimeRef.current) / 1000;
-      const phase = (elapsed / animationDuration) * Math.PI * 2;
+    const PRD_FAQS = [
+      ['When do admissions open?', 'January 2027 (PRD v1.0 target).'],
+      ['How do fees work?', 'One-time fee per course (₹399–₹4,799). Access activates after payment verification or waiver.'],
+      ['Which languages are supported?', 'Teaching: Urdu, English, Hindi, Arabic & Roman Urdu (content primarily Urdu). Certificates: English.'],
+      ['How are live classes held?', 'Via approved external service (e.g. Google Meet) linked from the portal.'],
+      ['What is the pass mark?', '50/100 (Attendance 10 · Assignments 20 · Mid-Course 20 · Final 50).']
+    ];
 
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
+    const PHASES = [
+      { phase: 'Phase 0', title: 'Preparation', desc: 'Brand assets, contact details, form fields, payment rules, verified content & hosting.' },
+      { phase: 'Phase 1', title: 'MVP Launch', desc: 'Public site, 12 courses, online admission, Student IDs, fee tracking, dashboard & materials.' },
+      { phase: 'Phase 2', title: 'Teaching Ops', desc: 'Attendance, assignments, progress tracking, assessments, results & English certificates.' },
+      { phase: 'Phase 3', title: 'Improvements', desc: 'Feedback polish, notifications, reporting, localization & optional native apps.' }
+    ];
 
-      ctx.globalCompositeOperation = "source-over";
-      ctx.font = font;
-      ctx.textBaseline = "alphabetic";
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#000";
-      ctx.fillText(text, 0, baselineY);
+    /* =========================================================================
+       2. SESSION STATE & HELPERS
+       ========================================================================= */
+    const state = {
+      dept: 'All',
+      search: '',
+      sort: 'code',
+      view: 'cards',
+      journey: 'admission',
+      opsTab: 'apply',
+      specTab: 'fr',
+      frSearch: '',
+      drawerCourse: null,
+      appCounter: 1,
+      studentCounter: 1,
+      certCounter: 1,
+      applications: [],
+      issuedCertificates: {},
+      auditLog: [],
+      supportQueries: [],
+      mvpChecks: ACCEPTANCE_CRITERIA.map(() => false)
+    };
 
-      ctx.globalCompositeOperation = "source-in";
-      ctx.fillStyle = bgColor;
-      ctx.fillRect(0, 0, width, height);
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
 
-      ctx.globalCompositeOperation = "source-atop";
-      for (let i = 0; i < numLines; i++) {
-        const y = i * lineGap;
+    function formatTitle(title) {
+      return escapeHtml(title).replace(/ﷺ/g, '<span class="font-islamic text-[1.15em] text-gold-500 dark:text-gold-300">ﷺ</span>');
+    }
 
-        const curve1 = Math.sin(phase) * curveIntensity;
-        const curve2 = Math.sin(phase + 0.5) * curveIntensity * 0.6;
+    function toast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl bg-emeraldDeep-800 dark:bg-gold-400 text-white dark:text-emeraldDeep-950 text-xs font-semibold shadow-lg transition-all duration-200';
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 220);
+      }, 2400);
+    }
 
-        const colorIndex = i % resolvedColors.length;
-        ctx.strokeStyle = resolvedColors[colorIndex];
-        ctx.lineWidth = lineWidth;
+    function copyText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        toast('Copied: ' + text);
+      } catch (e) {
+        toast('Copy unavailable');
+      }
+    }
 
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.bezierCurveTo(
-          width * 0.33,
-          y + curve1,
-          width * 0.66,
-          y + curve2,
-          width,
-          y,
-        );
-        ctx.stroke();
+    function logAudit(actor, action, detail) {
+      const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      state.auditLog.unshift({ ts, actor, action, detail });
+      renderAuditLog();
+      renderOpsTabs();
+    }
+
+    /* =========================================================================
+       3. THEME TOGGLE (Light Ivory Default, Optional Dark Sanctuary)
+       ========================================================================= */
+    function initTheme() {
+      const root = document.documentElement;
+      let saved = null;
+      try { saved = localStorage.getItem('hti-theme'); } catch (e) {}
+
+      const applyTheme = (isDark) => {
+        root.classList.toggle('dark', isDark);
+        const sun = document.getElementById('icon-sun');
+        const moon = document.getElementById('icon-moon');
+        if (sun && moon) {
+          sun.classList.toggle('hidden', !isDark);
+          moon.classList.toggle('hidden', isDark);
+        }
+        updateGradeUI();
+      };
+
+      applyTheme(saved === 'dark');
+
+      const btn = document.getElementById('theme-toggle');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          const next = !root.classList.contains('dark');
+          try { localStorage.setItem('hti-theme', next ? 'dark' : 'light'); } catch (e) {}
+          applyTheme(next);
+        });
+      }
+    }
+
+    /* =========================================================================
+       4. ACETERNITY MACBOOK SCROLL ENGINE (Exact Keyframes, WebKit-Safe)
+       ========================================================================= */
+    function initMacbookScroll() {
+      // 1. Render exact 6-row backlit MacBook keypad
+      const keypadEl = document.getElementById('mb-keypad-grid');
+      if (keypadEl) {
+        const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+        const iconFill = (d) => `<svg viewBox="0 0 24 24" fill="currentColor">${d}</svg>`;
+        const optSvg = `<svg viewBox="0 0 32 32" fill="none"><rect x="18" y="5" width="10" height="2" fill="currentColor"/><polygon points="10.6,5 4,5 4,7 9.4,7 18.4,27 28,27 28,25 19.6,25" fill="currentColor"/></svg>`;
+
+        const I = {
+          bDown: icon('<circle cx="12" cy="12" r="3"/><path d="M12 5v.01M17 7v.01M19 12v.01M17 17v.01M12 19v.01M7 17v.01M5 12v.01M7 7v.01"/>'),
+          bUp: icon('<circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>'),
+          table: icon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M10 4v16"/>'),
+          search: icon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M21 21l-5.2-5.2"/>'),
+          mic: icon('<rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v5M8 22h8"/>'),
+          moon: icon('<path d="M12 3a6.5 6.5 0 009 9 9 9 0 11-9-9z"/>'),
+          prev: icon('<path d="M19 5v14l-7-7 7-7zM11 5v14l-7-7 7-7z"/>'),
+          play: icon('<path d="M5 5l8 7-8 7V5zM17 5v14"/>'),
+          next: icon('<path d="M5 5v14l7-7-7-7zM13 5v14l7-7-7-7z"/>'),
+          vMute: icon('<path d="M11 5L6 9H3v6h3l5 4V5zM16 10l4 4M20 10l-4 4"/>'),
+          vDown: icon('<path d="M11 5L6 9H3v6h3l5 4V5zM15.5 9.5a3.5 3.5 0 010 5"/>'),
+          vUp: icon('<path d="M11 5L6 9H3v6h3l5 4V5zM15 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/>'),
+          globe: icon('<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 000 18M12.5 3a17 17 0 010 18"/>'),
+          chevUp: icon('<path d="M6 15l6-6 6 6"/>'),
+          cmd: icon('<path d="M7 9a2 2 0 112-2v10a2 2 0 11-2-2h10a2 2 0 11-2 2V7a2 2 0 112 2H7z"/>'),
+          cUp: iconFill('<path d="M12 6l7 10H5z"/>'),
+          cDown: iconFill('<path d="M12 18L5 8h14z"/>'),
+          cLeft: iconFill('<path d="M6 12l10-7v14z"/>'),
+          cRight: iconFill('<path d="M18 12L8 5v14z"/>')
+        };
+
+        const key = (html, outerCls = '', capCls = '') =>
+          `<div class="mb-kbtn-outer ${outerCls}"><div class="mb-kbtn-cap ${capCls}">${html}</div></div>`;
+        const fnKey = (ic, label) => key(`${ic}<span style="margin-top:2px">${label}</span>`);
+        const dualKey = (top, bot) => key(`<span>${top}</span><span>${bot}</span>`);
+        const splitKey = (top, bot, outerCls = '', capCls = '') =>
+          key(`<div style="width:100%;display:flex;justify-content:flex-end">${top}</div><div style="width:100%;display:flex;justify-content:flex-start">${bot}</div>`, outerCls, `k-split ${capCls}`);
+
+        const r1 = [
+          key('esc', 'k-grow', 'k-left'),
+          fnKey(I.bDown, 'F1'), fnKey(I.bUp, 'F2'), fnKey(I.table, 'F3'), fnKey(I.search, 'F4'),
+          fnKey(I.mic, 'F5'), fnKey(I.moon, 'F6'), fnKey(I.prev, 'F7'), fnKey(I.play, 'F8'),
+          fnKey(I.next, 'F9'), fnKey(I.vMute, 'F10'), fnKey(I.vDown, 'F11'), fnKey(I.vUp, 'F12'),
+          key('<div class="mb-touch-id"><span></span></div>')
+        ].join('');
+
+        const r2 = [
+          dualKey('~', '`'), dualKey('!', '1'), dualKey('@', '2'), dualKey('#', '3'),
+          dualKey('$', '4'), dualKey('%', '5'), dualKey('^', '6'), dualKey('&amp;', '7'),
+          dualKey('*', '8'), dualKey('(', '9'), dualKey(')', '0'), dualKey('—', '_'),
+          dualKey('+', '='), key('delete', 'k-grow', 'k-right')
+        ].join('');
+
+        const r3 = [
+          key('tab', 'k-grow', 'k-left'),
+          ...'QWERTYUIOP'.split('').map(c => key(`<span>${c}</span>`)),
+          dualKey('{', '['), dualKey('}', ']'), dualKey('|', '\\')
+        ].join('');
+
+        const r4 = [
+          key('caps lock', 'k-grow', 'k-left'),
+          ...'ASDFGHJKL'.split('').map(c => key(`<span>${c}</span>`)),
+          dualKey(':', ';'), dualKey('&quot;', "'"),
+          key('return', 'k-grow', 'k-right')
+        ].join('');
+
+        const r5 = [
+          key('shift', 'k-grow', 'k-left'),
+          ...'ZXCVBNM'.split('').map(c => key(`<span>${c}</span>`)),
+          dualKey('&lt;', ','), dualKey('&gt;', '.'), dualKey('?', '/'),
+          key('shift', 'k-grow', 'k-right')
+        ].join('');
+
+        const arrows = `<div class="mb-arrow-cluster">
+          ${key(I.cUp, '', 'k-arrow')}
+          <div class="mb-arrow-bottom">
+            ${key(I.cLeft, '', 'k-arrow')}
+            ${key(I.cDown, '', 'k-arrow')}
+            ${key(I.cRight, '', 'k-arrow')}
+          </div>
+        </div>`;
+
+        const r6 = [
+          splitKey('<span>fn</span>', I.globe),
+          splitKey(I.chevUp, '<span>control</span>'),
+          splitKey(optSvg, '<span>option</span>'),
+          splitKey(I.cmd, '<span>command</span>', '', 'k-cmd'),
+          key('', 'k-space'),
+          key(`<div style="width:100%;display:flex;justify-content:flex-start">${I.cmd}</div><div style="width:100%;display:flex;justify-content:flex-start"><span>command</span></div>`, '', 'k-split k-cmd'),
+          key(`<div style="width:100%;display:flex;justify-content:flex-start">${optSvg}</div><div style="width:100%;display:flex;justify-content:flex-start"><span>option</span></div>`, '', 'k-split'),
+          arrows
+        ].join('');
+
+        keypadEl.innerHTML = [r1, r2, r3, r4, r5, r6].map(r => `<div class="mb-krow">${r}</div>`).join('');
       }
 
-      animationRef.current = requestAnimationFrame(animate);
-    };
+      // 2. Scroll choreography
+      const track = document.getElementById('mb-track');
+      const stage = document.getElementById('mb-stage');
+      const heroHeader = document.getElementById('mb-hero-header');
+      const holder = document.getElementById('mb-scaler-holder');
+      const scaler = document.getElementById('mb-scaler');
+      const screenPanel = document.getElementById('mb-screen-panel');
+      const cueWrap = document.getElementById('mb-cue-wrap');
+      const cueBtn = document.getElementById('mb-scroll-cue');
+      if (!track || !stage || !heroHeader || !holder || !scaler || !screenPanel) return;
 
-    animationRef.current = requestAnimationFrame(animate);
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    return () => {
-      cancelAnimationFrame(animationRef.current);
-    };
-  }, [
-    text,
-    font,
-    bgColor,
-    resolvedColors,
-    animationDuration,
-    lineWidth,
-    lineGap,
-    curveIntensity,
-    dimensions,
-  ]);
+      const BASE_W = 512;
+      const SCREEN_H = 320;
+      const BASE_TOTAL_H = 544; // 192px back-lid + 352px base
 
-  return (
-    <span
-      className={cn(
-        "relative inline-block",
-        overlay && "absolute inset-0",
-        className,
-      )}
-    >
-      <span
-        ref={bgRef}
-        className={cn(
-          "pointer-events-none absolute h-0 w-0 opacity-0",
-          backgroundClassName,
-        )}
-        aria-hidden="true"
-      />
-      <span ref={textRef} className="invisible inline-block" aria-hidden="true">
-        {text}
-      </span>
-      <canvas
-        ref={canvasRef}
-        className="pointer-events-none absolute top-0 left-0"
-        style={{
-          width: dimensions.width || "auto",
-          height: dimensions.height || "auto",
-        }}
-        aria-label={text}
-        role="img"
-      />
-    </span>
-  );
-}
-``
+      let cfg = { frameScale: 0.6, endScale: 1.0, maxTranslate: 398, settledTopShift: -120 };
+      let targetP = 0;
+      let currentP = 0;
+      let rafId = null;
+
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+
+      function measure() {
+        const sw = stage.clientWidth || window.innerWidth;
+        const sh = stage.clientHeight || Math.max(460, window.innerHeight - 64);
+        const isMobile = sw < 640;
+        const isDesktop = sw >= 1024;
+
+        const prevHeaderTx = heroHeader.style.transform;
+        heroHeader.style.transform = 'none';
+        const stageTop = stage.getBoundingClientRect().top;
+        const holderTop = holder.getBoundingClientRect().top - stageTop;
+        heroHeader.style.transform = prevHeaderTx;
+
+        const endScale = isMobile ? 1.0 : (isDesktop ? 1.28 : 1.14);
+        const maxTranslate = 398;
+
+        const maxLocalW = BASE_W * Math.max(1.14, endScale);
+        const scaleByW = (sw - (isMobile ? 20 : 64)) / maxLocalW;
+
+        const availInitialH = Math.max(220, sh - holderTop - (isMobile ? 36 : 44));
+        const scaleByInitialH = availInitialH / BASE_TOTAL_H;
+
+        const topMargin = isMobile ? 16 : 22;
+        const finalLocalH = maxTranslate + SCREEN_H * endScale;
+        const availFinalH = Math.max(260, sh - topMargin - (isMobile ? 18 : 24));
+        const scaleByFinalH = availFinalH / finalLocalH;
+
+        const frameScale = clamp(Math.min(scaleByW, scaleByInitialH * 1.12, scaleByFinalH, isDesktop ? 1.0 : 0.92), 0.34, 1.0);
+        const settledTopShift = topMargin - holderTop;
+
+        cfg = { frameScale, endScale, maxTranslate, settledTopShift };
+        apply(currentP);
+      }
+
+      function readProgress() {
+        const rect = track.getBoundingClientRect();
+        const scrollable = Math.max(1, track.offsetHeight - stage.offsetHeight);
+        return clamp((-rect.top + 64) / scrollable, 0, 1);
+      }
+
+      function apply(p) {
+        // Title drifts gently & fades
+        const tTextOp = clamp(p / 0.22, 0, 1);
+        const tTextMove = clamp(p / 0.30, 0, 1);
+        heroHeader.style.opacity = String((1 - tTextOp).toFixed(3));
+        heroHeader.style.transform = `translate3d(0, ${lerp(0, 72, tTextMove).toFixed(2)}px, 0)`;
+        heroHeader.style.pointerEvents = tTextOp > 0.55 ? 'none' : 'auto';
+
+        // Whole MacBook rises smoothly to top of viewport
+        const tRise = easeOutCubic(clamp((p - 0.04) / 0.44, 0, 1));
+        const scalerTy = lerp(0, cfg.settledTopShift, tRise);
+        scaler.style.transform = `translate3d(0, ${scalerTy.toFixed(2)}px, 0) scale(${cfg.frameScale.toFixed(4)})`;
+
+        // Screen card peels out of angled back-lid and glides down below backlit keyboard
+        const tScale = clamp(p / 0.34, 0, 1);
+        const sx = lerp(1.08, cfg.endScale, tScale);
+        const sy = lerp(0.56, cfg.endScale, tScale);
+
+        const tRot = p <= 0.12 ? 0 : clamp((p - 0.12) / 0.22, 0, 1);
+        const rotX = lerp(-28, 0, tRot);
+
+        const tTrans = easeOutCubic(clamp(p / 0.82, 0, 1));
+        const ty = lerp(12, cfg.maxTranslate, tTrans);
+
+        if (Math.abs(rotX) > 0.05) {
+          screenPanel.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) perspective(800px) rotateX(${rotX.toFixed(2)}deg) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+        } else {
+          screenPanel.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+        }
+
+        if (cueWrap) {
+          const cueOp = clamp(1 - p / 0.08, 0, 1);
+          cueWrap.style.opacity = String(cueOp.toFixed(3));
+          if (cueBtn) cueBtn.style.pointerEvents = cueOp > 0.2 ? 'auto' : 'none';
+        }
+      }
+
+      function tick() {
+        const diff = targetP - currentP;
+        if (Math.abs(diff) < 0.0005) {
+          currentP = targetP;
+          apply(currentP);
+          rafId = null;
+          return;
+        }
+        currentP += diff * 0.16;
+        apply(currentP);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function onScroll() {
+        targetP = readProgress();
+        if (rafId === null) rafId = requestAnimationFrame(tick);
+      }
+
+      if (cueBtn) {
+        cueBtn.addEventListener('click', () => {
+          const scrollable = Math.max(200, track.offsetHeight - stage.offsetHeight);
+          const y = window.scrollY + track.getBoundingClientRect().top - 64 + scrollable * 0.84;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        });
+      }
+
+      measure();
+      targetP = readProgress();
+      currentP = targetP;
+      apply(currentP);
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => { measure(); onScroll(); }).observe(stage);
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => { measure(); onScroll(); }).catch(() => {});
+      }
+      window.addEventListener('load', () => { measure(); onScroll(); }, { passive: true });
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', () => { measure(); onScroll(); }, { passive: true });
+      window.addEventListener('orientationchange', () => setTimeout(() => { measure(); onScroll(); }, 180));
+    }
+
+    /* =========================================================================
+       5. COURSE CATALOGUE, DRAWER & CSV EXPORT
+       ========================================================================= */
+    function getFilteredCourses() {
+      const q = state.search.trim().toLowerCase();
+      let list = COURSES.filter(c => {
+        const matchDept = state.dept === 'All' || c.dept === state.dept;
+        const matchQ = !q || c.code.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || c.dept.toLowerCase().includes(q);
+        return matchDept && matchQ;
+      });
+      if (state.sort === 'fee-asc') list.sort((a, b) => a.fee - b.fee);
+      else if (state.sort === 'fee-desc') list.sort((a, b) => b.fee - a.fee);
+      else if (state.sort === 'dur-asc') list.sort((a, b) => a.months - b.months);
+      else if (state.sort === 'dur-desc') list.sort((a, b) => b.months - a.months);
+      return list;
+    }
+
+    function renderDeptFilters() {
+      const wrap = document.getElementById('dept-filters');
+      if (!wrap) return;
+      wrap.innerHTML = DEPARTMENTS.map(d => {
+        const active = state.dept === d;
+        const cls = active
+          ? 'bg-emeraldDeep-700 text-white border-emeraldDeep-700'
+          : 'bg-white dark:bg-emeraldDeep-900 text-[#4A5D56] dark:text-[#B8CCC4] border-mist dark:border-emeraldDeep-800 hover:border-emeraldDeep-400';
+        const short = d === 'Prophetic and Funeral Studies' ? 'Prophetic & Funeral'
+          : d === 'Language, Worship and Character' ? 'Language & Worship' : d;
+        return `<button type="button" data-dept="${escapeHtml(d)}" class="dept-btn shrink-0 px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors ${cls}">${escapeHtml(short)}</button>`;
+      }).join('');
+
+      wrap.querySelectorAll('.dept-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.dept = btn.dataset.dept;
+          renderDeptFilters();
+          renderCourses();
+        });
+      });
+    }
+
+    function renderCourses() {
+      const list = getFilteredCourses();
+      const countEl = document.getElementById('course-count-label');
+      if (countEl) countEl.textContent = `Showing ${list.length} of ${COURSES.length} courses`;
+
+      const cardsWrap = document.getElementById('courses-cards-view');
+      const tableWrap = document.getElementById('courses-table-view');
+      const tableBody = document.getElementById('courses-table-body');
+      const cardsBtn = document.getElementById('view-cards-btn');
+      const tableBtn = document.getElementById('view-table-btn');
+
+      if (cardsBtn && tableBtn) {
+        const isCards = state.view === 'cards';
+        cardsBtn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${isCards ? 'bg-emeraldDeep-700 text-white' : 'text-[#4A5D56] dark:text-[#B8CCC4]'}`;
+        tableBtn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${!isCards ? 'bg-emeraldDeep-700 text-white' : 'text-[#4A5D56] dark:text-[#B8CCC4]'}`;
+        cardsWrap.classList.toggle('hidden', !isCards);
+        tableWrap.classList.toggle('hidden', isCards);
+      }
+
+      if (!list.length) {
+        cardsWrap.innerHTML = `<div class="col-span-full p-8 text-center rounded-2xl bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800 text-xs text-[#5E7069]">No courses match your filter.</div>`;
+        tableBody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-[#5E7069]">No courses match your filter.</td></tr>`;
+        return;
+      }
+
+      cardsWrap.innerHTML = list.map(c => `
+        <article class="p-5 rounded-2xl bg-white dark:bg-emeraldDeep-900/75 border border-mist dark:border-emeraldDeep-800 hover:border-emeraldDeep-400/70 dark:hover:border-gold-400/50 transition-all pure-card flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-emeraldDeep-50 dark:bg-emeraldDeep-950 border border-emeraldDeep-200/70 dark:border-emeraldDeep-700 text-[11px] font-mono font-bold text-emeraldDeep-700 dark:text-gold-300">${c.code}</span>
+              <span class="text-[11px] font-medium text-[#5E7069] dark:text-[#9EB6AE] truncate">${escapeHtml(c.dept)}</span>
+            </div>
+            <h3 class="mt-3 font-display text-xl font-bold text-emeraldDeep-800 dark:text-white leading-snug">${formatTitle(c.title)}</h3>
+            <div class="mt-3 flex items-center gap-3 text-xs">
+              <span class="px-2.5 py-1 rounded-lg bg-pearl dark:bg-emeraldDeep-950 font-semibold">${c.duration}</span>
+              <span class="font-bold text-emeraldDeep-800 dark:text-gold-300">${c.feeDisplay} <span class="font-normal text-[11px] text-[#5E7069] dark:text-[#9EB6AE]">one-time</span></span>
+            </div>
+            ${c.integrity ? `<div class="mt-2.5 text-[10.5px] font-semibold text-gold-600 dark:text-gold-300">✦ Source review note (Sec. 10)</div>` : ''}
+          </div>
+          <div class="pt-3 border-t border-mist/80 dark:border-emeraldDeep-800/80 flex items-center justify-between gap-2">
+            <button type="button" data-open="${c.code}" class="course-open-btn text-xs font-semibold text-emeraldDeep-700 dark:text-gold-300 hover:underline">Details →</button>
+            <button type="button" data-apply="${c.code}" class="course-apply-btn px-3 py-1.5 rounded-lg bg-emeraldDeep-700 hover:bg-emeraldDeep-600 text-white text-xs font-semibold transition-colors">Apply</button>
+          </div>
+        </article>
+      `).join('');
+
+      const totalFees = list.reduce((acc, c) => acc + c.fee, 0);
+      tableBody.innerHTML = list.map(c => `
+        <tr class="hover:bg-pearl/60 dark:hover:bg-emeraldDeep-950/50 transition-colors">
+          <td class="py-3 px-4 font-mono font-bold text-emeraldDeep-700 dark:text-gold-300 whitespace-nowrap">${c.code}</td>
+          <td class="py-3 px-4 font-semibold text-emeraldDeep-800 dark:text-white">${formatTitle(c.title)}</td>
+          <td class="py-3 px-4 text-[#5E7069] dark:text-[#9EB6AE] hidden md:table-cell">${escapeHtml(c.dept)}</td>
+          <td class="py-3 px-4 whitespace-nowrap">${c.duration}</td>
+          <td class="py-3 px-4 font-bold whitespace-nowrap">${c.feeDisplay}</td>
+          <td class="py-3 px-4 text-right whitespace-nowrap">
+            <button type="button" data-open="${c.code}" class="course-open-btn text-xs font-semibold text-emeraldDeep-700 dark:text-gold-300 hover:underline mr-3">Details</button>
+            <button type="button" data-apply="${c.code}" class="course-apply-btn px-2.5 py-1 rounded-lg bg-emeraldDeep-700 text-white text-xs font-semibold">Apply</button>
+          </td>
+        </tr>
+      `).join('') + `
+        <tr class="bg-pearl/70 dark:bg-emeraldDeep-950/70 font-semibold text-xs">
+          <td class="py-3 px-4" colspan="3">${list.length} Courses Listed</td>
+          <td class="py-3 px-4">Proposed Total</td>
+          <td class="py-3 px-4 font-bold text-emeraldDeep-800 dark:text-gold-300">₹${totalFees.toLocaleString('en-IN')}</td>
+          <td class="py-3 px-4"></td>
+        </tr>`;
+
+      document.querySelectorAll('.course-open-btn').forEach(b =>
+        b.addEventListener('click', () => openCourseDrawer(b.dataset.open)));
+      document.querySelectorAll('.course-apply-btn').forEach(b =>
+        b.addEventListener('click', () => selectCourseAndApply(b.dataset.apply)));
+    }
+
+    function openCourseDrawer(code) {
+      const c = COURSES.find(x => x.code === code);
+      if (!c) return;
+      state.drawerCourse = c;
+      document.getElementById('drawer-code').textContent = c.code;
+      document.getElementById('drawer-dept').textContent = c.dept;
+      document.getElementById('drawer-title').innerHTML = formatTitle(c.title);
+      document.getElementById('drawer-desc').textContent = `${c.dept} · Proposed ${c.duration} online course with English completion certificate.`;
+      document.getElementById('drawer-fee').textContent = c.feeDisplay;
+      document.getElementById('drawer-duration').textContent = c.duration;
+      document.getElementById('drawer-lang').textContent = 'Urdu, English, Hindi, Arabic, Roman Urdu';
+      document.getElementById('drawer-status').textContent = 'Opens January 2027 (PRD Baseline)';
+
+      const intBox = document.getElementById('drawer-integrity-box');
+      if (c.integrity) {
+        intBox.classList.remove('hidden');
+        document.getElementById('drawer-integrity-text').textContent = c.integrity;
+      } else {
+        intBox.classList.add('hidden');
+      }
+
+      const fields = [
+        ['Assessment', '10 Attendance · 20 Assignments · 20 Mid · 50 Final (Pass 50/100)'],
+        ['Certificate', 'English · Institute-Issued with Unique Serial'],
+        ['Instructor & Timetable', 'Assigned & published via Admin Portal (FR-07)'],
+        ['Prerequisites & Materials', 'Defined per approved course syllabus before opening (Sec. 13)']
+      ];
+      document.getElementById('drawer-schema-list').innerHTML = fields.map(([k, v]) => `
+        <div class="p-2.5 rounded-xl bg-pearl/70 dark:bg-emeraldDeep-900/70 border border-mist dark:border-emeraldDeep-800">
+          <div class="font-bold text-emeraldDeep-800 dark:text-white">${k}</div>
+          <div class="text-[#5E7069] dark:text-[#9EB6AE] mt-0.5">${v}</div>
+        </div>
+      `).join('');
+
+      const drawer = document.getElementById('course-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      const panel = document.getElementById('drawer-panel');
+      drawer.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeCourseDrawer() {
+      const drawer = document.getElementById('course-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      const panel = document.getElementById('drawer-panel');
+      if (!drawer || drawer.classList.contains('hidden')) return;
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-x-full');
+      setTimeout(() => drawer.classList.add('hidden'), 240);
+    }
+
+    function selectCourseAndApply(code) {
+      closeCourseDrawer();
+      const select = document.getElementById('app-course');
+      if (select) {
+        select.value = code;
+        updateApplicationSummary();
+      }
+      setOpsTab('apply');
+      const target = document.getElementById('apply');
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function exportCoursesCSV() {
+      const header = ['Code', 'Course', 'Department', 'Duration', 'Proposed One-Time Fee (INR)'];
+      const rows = getFilteredCourses().map(c => [c.code, `"${c.title}"`, `"${c.dept}"`, c.duration, c.fee]);
+      const csv = [header.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'HTI_Appendix_A_Courses_2027.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast('Exported Appendix A CSV');
+    }
+
+    /* =========================================================================
+       6. JOURNEYS, ROLES & PHASES
+       ========================================================================= */
+    function renderJourneys() {
+      const tabsEl = document.getElementById('journey-tabs');
+      const stepsEl = document.getElementById('journey-steps');
+      if (!tabsEl || !stepsEl) return;
+
+      tabsEl.innerHTML = Object.entries(JOURNEYS).map(([k, j]) => {
+        const active = state.journey === k;
+        return `<button type="button" data-j="${k}" class="j-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${active ? 'bg-emeraldDeep-700 text-white' : 'text-[#4A5D56] dark:text-[#B8CCC4]'}">${j.label}</button>`;
+      }).join('');
+
+      tabsEl.querySelectorAll('.j-tab').forEach(b => {
+        b.addEventListener('click', () => {
+          state.journey = b.dataset.j;
+          renderJourneys();
+        });
+      });
+
+      const steps = JOURNEYS[state.journey].steps;
+      stepsEl.innerHTML = steps.map((s, idx) => `
+        <div class="p-4 rounded-2xl bg-white dark:bg-emeraldDeep-900/70 border border-mist dark:border-emeraldDeep-800 pure-card flex items-start gap-3">
+          <span class="w-6 h-6 rounded-lg bg-emeraldDeep-50 dark:bg-emeraldDeep-950 border border-emeraldDeep-200 dark:border-emeraldDeep-700 text-[11px] font-mono font-bold text-emeraldDeep-700 dark:text-gold-300 flex items-center justify-center shrink-0">${idx + 1}</span>
+          <span class="text-xs font-semibold text-emeraldDeep-800 dark:text-[#F4F2ED] leading-snug pt-0.5">${escapeHtml(s)}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderRolesAndPhases() {
+      const rolesEl = document.getElementById('roles-grid');
+      if (rolesEl) {
+        rolesEl.innerHTML = ROLES.map(r => `
+          <div class="p-5 rounded-2xl bg-white dark:bg-emeraldDeep-900/70 border border-mist dark:border-emeraldDeep-800 pure-card">
+            <div class="text-sm font-bold text-emeraldDeep-800 dark:text-white">${escapeHtml(r.title)}</div>
+            <p class="mt-1.5 text-xs text-[#4A5D56] dark:text-[#B8CCC4]">${escapeHtml(r.desc)}</p>
+          </div>
+        `).join('');
+      }
+
+      const phasesEl = document.getElementById('phases-grid');
+      if (phasesEl) {
+        phasesEl.innerHTML = PHASES.map((p, idx) => `
+          <div class="p-5 rounded-2xl bg-white dark:bg-emeraldDeep-900/70 border border-mist dark:border-emeraldDeep-800 pure-card">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-gold-500 dark:text-gold-300">${p.phase}</span>
+              <span class="text-[11px] font-mono text-[#6B7E77]">0${idx}</span>
+            </div>
+            <h3 class="mt-2 font-display text-xl font-bold text-emeraldDeep-800 dark:text-white">${escapeHtml(p.title)}</h3>
+            <p class="mt-1.5 text-xs text-[#4A5D56] dark:text-[#B8CCC4]">${escapeHtml(p.desc)}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    /* =========================================================================
+       7. GRADING CALCULATOR (FR-13) & CERTIFICATE PREVIEW (FR-14)
+       ========================================================================= */
+    function updateGradeUI() {
+      const sliders = [
+        { id: 'g-att', valId: 'val-att', max: 10 },
+        { id: 'g-asg', valId: 'val-asg', max: 20 },
+        { id: 'g-mid', valId: 'val-mid', max: 20 },
+        { id: 'g-fin', valId: 'val-fin', max: 50 }
+      ];
+      const isDark = document.documentElement.classList.contains('dark');
+      const fillCol = isDark ? '#C5A462' : '#0E513F';
+      const trackCol = isDark ? '#0A2921' : '#E6ECE8';
+
+      let total = 0;
+      sliders.forEach(s => {
+        const el = document.getElementById(s.id);
+        const valEl = document.getElementById(s.valId);
+        if (!el) return;
+        const v = Number(el.value) || 0;
+        total += v;
+        if (valEl) valEl.textContent = String(v);
+        const pct = (v / s.max) * 100;
+        el.style.background = `linear-gradient(90deg, ${fillCol} ${pct}%, ${trackCol} ${pct}%)`;
+      });
+
+      const pass = total >= 50;
+      const totalEl = document.getElementById('grade-total');
+      const badgeEl = document.getElementById('grade-badge');
+      const barEl = document.getElementById('grade-bar');
+      if (totalEl) totalEl.textContent = String(total);
+      if (barEl) barEl.style.width = `${total}%`;
+      if (badgeEl) {
+        badgeEl.textContent = pass ? 'PASS · Certificate Eligible' : 'BELOW PASS MARK (< 50)';
+        badgeEl.className = pass
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-emeraldDeep-100 text-emeraldDeep-800 dark:bg-emeraldDeep-800 dark:text-emeraldDeep-100'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300';
+      }
+    }
+
+    function initGradingAndCertificate() {
+      ['g-att', 'g-asg', 'g-mid', 'g-fin'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', updateGradeUI);
+      });
+
+      const resetBtn = document.getElementById('grade-reset-btn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          document.getElementById('g-att').value = 8;
+          document.getElementById('g-asg').value = 15;
+          document.getElementById('g-mid').value = 14;
+          document.getElementById('g-fin').value = 35;
+          updateGradeUI();
+        });
+      }
+      updateGradeUI();
+
+      // Populate certificate preview course dropdown
+      const certSelect = document.getElementById('cert-course-select');
+      if (certSelect) {
+        certSelect.innerHTML = COURSES.map(c => `<option value="${c.code}">${c.code} · ${escapeHtml(c.title)}</option>`).join('');
+        certSelect.addEventListener('change', () => {
+          const c = COURSES.find(x => x.code === certSelect.value) || COURSES[0];
+          document.getElementById('cert-course-title').innerHTML = `${c.code} · ${formatTitle(c.title)}`;
+          document.getElementById('cert-course-meta').textContent = `${c.duration} · English`;
+        });
+      }
+
+      // Certificate Serial Verification
+      const verify = () => {
+        const input = document.getElementById('verify-serial-input');
+        const out = document.getElementById('verify-result');
+        const serial = (input.value || '').trim().toUpperCase();
+        out.classList.remove('hidden');
+        if (!serial) {
+          out.className = 'mt-2.5 p-3 rounded-xl text-xs bg-pearl dark:bg-emeraldDeep-950 text-[#5E7069]';
+          out.textContent = 'Enter a serial number to check.';
+          return;
+        }
+        const rec = state.issuedCertificates[serial];
+        if (rec) {
+          out.className = 'mt-2.5 p-3 rounded-xl text-xs bg-emeraldDeep-50 dark:bg-emeraldDeep-950 border border-emeraldDeep-300 dark:border-emeraldDeep-700 text-emeraldDeep-800 dark:text-emeraldDeep-100';
+          out.innerHTML = `<strong>Verified:</strong> ${escapeHtml(rec.name)} (${rec.studentId}) · ${rec.courseCode} ${escapeHtml(rec.courseTitle)} · Issued ${rec.issuedAt}`;
+        } else if (serial === 'HTI-CERT-2027-SAMPLE') {
+          out.className = 'mt-2.5 p-3 rounded-xl text-xs bg-gold-100/80 dark:bg-gold-500/15 border border-gold-300 dark:border-gold-400/30 text-gold-600 dark:text-gold-200';
+          out.textContent = 'Template sample serial. Issue a live session certificate in Admissions → Admin Queue to verify an issued record.';
+        } else {
+          out.className = 'mt-2.5 p-3 rounded-xl text-xs bg-red-50 dark:bg-red-900/25 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-300';
+          out.textContent = `No issued certificate found for "${serial}".`;
+        }
+      };
+
+      document.getElementById('verify-serial-btn').addEventListener('click', verify);
+      document.getElementById('verify-serial-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); verify(); }
+      });
+    }
+
+    /* =========================================================================
+       8. ADMISSIONS, ADMIN QUEUE, AUDIT LOG & SUPPORT (FR-02–05, 17–18)
+       ========================================================================= */
+    function renderOpsTabs() {
+      const wrap = document.getElementById('ops-tabs');
+      if (!wrap) return;
+      const tabs = [
+        { id: 'apply', label: '1. Apply (FR-02)' },
+        { id: 'queue', label: `2. Admin Queue (${state.applications.length})` },
+        { id: 'audit', label: `3. Audit Log (${state.auditLog.length})` },
+        { id: 'support', label: '4. Support (FR-18)' }
+      ];
+      wrap.innerHTML = tabs.map(t => {
+        const active = state.opsTab === t.id;
+        return `<button type="button" data-ops="${t.id}" class="ops-tab shrink-0 px-4 py-2 rounded-xl border text-xs font-semibold transition-colors ${active ? 'bg-emeraldDeep-700 text-white border-emeraldDeep-700' : 'bg-white dark:bg-emeraldDeep-900 border-mist dark:border-emeraldDeep-800 text-[#4A5D56] dark:text-[#B8CCC4]'}">${t.label}</button>`;
+      }).join('');
+
+      wrap.querySelectorAll('.ops-tab').forEach(b => {
+        b.addEventListener('click', () => setOpsTab(b.dataset.ops));
+      });
+    }
+
+    function setOpsTab(id) {
+      state.opsTab = id;
+      ['apply', 'queue', 'audit', 'support'].forEach(k => {
+        const panel = document.getElementById(`ops-panel-${k}`);
+        if (panel) panel.classList.toggle('hidden', k !== id);
+      });
+      renderOpsTabs();
+      if (id === 'queue') renderQueue();
+      if (id === 'audit') renderAuditLog();
+    }
+
+    function updateApplicationSummary() {
+      const sel = document.getElementById('app-course');
+      const c = COURSES.find(x => x.code === sel.value) || COURSES[0];
+      document.getElementById('app-summary-title').innerHTML = `${c.code} · ${formatTitle(c.title)}`;
+      document.getElementById('app-summary-dur').textContent = c.duration;
+      document.getElementById('app-summary-fee').textContent = c.feeDisplay;
+    }
+
+    function renderQueue() {
+      const wrap = document.getElementById('queue-list');
+      if (!wrap) return;
+      if (!state.applications.length) {
+        wrap.innerHTML = `<div class="p-8 text-center rounded-2xl bg-pearl/70 dark:bg-emeraldDeep-950/60 border border-dashed border-mist dark:border-emeraldDeep-800 text-xs text-[#5E7069] dark:text-[#9EB6AE]">No session applications yet. Submit an application in Tab 1 to test review, Student ID assignment, fee verification &amp; English certificate issuance.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = state.applications.map((app, idx) => `
+        <div class="p-4 sm:p-5 rounded-2xl bg-pearl/60 dark:bg-emeraldDeep-950/60 border border-mist dark:border-emeraldDeep-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-mono text-xs font-bold text-emeraldDeep-700 dark:text-gold-300">${app.ref}</span>
+              <span class="mx-2 text-[#C8C2B5]">·</span>
+              <span class="text-sm font-bold text-emeraldDeep-800 dark:text-white">${escapeHtml(app.name)}</span>
+              <span class="ml-2 text-xs text-[#5E7069] dark:text-[#9EB6AE]">${app.courseCode} (${app.feeDisplay}) · ${app.lang}</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-700">${app.status}</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2 text-[11px]">
+            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800">Student ID: <strong class="font-mono">${app.studentId || 'Pending'}</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800">Payment: <strong>${app.paymentStatus}</strong></span>
+            ${app.certSerial ? `<span class="px-2.5 py-1 rounded-lg bg-emeraldDeep-100 dark:bg-emeraldDeep-800 text-emeraldDeep-800 dark:text-gold-200 font-mono font-bold">${app.certSerial}</span>` : ''}
+          </div>
+
+          ${app.note ? `<div class="text-[11px] text-[#5E7069] dark:text-[#9EB6AE]">Note: ${escapeHtml(app.note)}</div>` : ''}
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <input type="text" data-note-idx="${idx}" value="${escapeHtml(app.note || '')}" placeholder="Internal review note (FR-03)"
+              class="queue-note flex-1 min-w-[160px] px-3 py-1.5 rounded-lg bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-800 text-xs" />
+            ${app.status === 'Pending' || app.status === 'Correction Requested' ? `
+              <button type="button" data-act="approve" data-idx="${idx}" class="q-act px-3 py-1.5 rounded-lg bg-emeraldDeep-700 text-white text-xs font-semibold">Approve + Assign ID</button>
+              <button type="button" data-act="correct" data-idx="${idx}" class="q-act px-3 py-1.5 rounded-lg bg-gold-500 text-white text-xs font-semibold">Request Fix</button>
+              <button type="button" data-act="reject" data-idx="${idx}" class="q-act px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold">Reject</button>
+            ` : ''}
+            ${app.status === 'Approved' && app.paymentStatus === 'Unpaid' ? `
+              <button type="button" data-act="pay" data-idx="${idx}" class="q-act px-3 py-1.5 rounded-lg bg-emeraldDeep-700 text-white text-xs font-semibold">Verify Fee (${app.feeDisplay})</button>
+              <button type="button" data-act="waive" data-idx="${idx}" class="q-act px-3 py-1.5 rounded-lg bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-700 text-xs font-semibold">Authorized Waiver</button>
+            ` : ''}
+            ${app.status === 'Enrolled' && !app.certSerial ? `
+              <button type="button" data-act="cert" data-idx="${idx}" class="q-act px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-600 text-white text-xs font-semibold">Issue English Certificate</button>
+            ` : ''}
+            ${app.certSerial ? `
+              <button type="button" data-verify-serial="${app.certSerial}" class="q-verify px-3 py-1.5 rounded-lg bg-emeraldDeep-700 text-white text-xs font-semibold">Verify Serial ↑</button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('.q-act').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          const act = btn.dataset.act;
+          const app = state.applications[idx];
+          const noteInput = wrap.querySelector(`input[data-note-idx="${idx}"]`);
+          if (noteInput) app.note = noteInput.value.trim();
+
+          if (act === 'approve') {
+            app.status = 'Approved';
+            app.studentId = `HTI-2027-${String(state.studentCounter++).padStart(3, '0')}`;
+            logAudit('Administrator', 'Approved Admission', `${app.ref} → Assigned ${app.studentId}`);
+            toast(`Approved · Assigned ${app.studentId}`);
+          } else if (act === 'correct') {
+            app.status = 'Correction Requested';
+            logAudit('Administrator', 'Requested Correction', `${app.ref}${app.note ? ' · ' + app.note : ''}`);
+          } else if (act === 'reject') {
+            app.status = 'Rejected';
+            logAudit('Administrator', 'Rejected Application', `${app.ref}${app.note ? ' · ' + app.note : ''}`);
+          } else if (act === 'pay') {
+            app.paymentStatus = `Verified (${app.feeDisplay})`;
+            app.status = 'Enrolled';
+            logAudit('Administrator', 'Verified Payment', `${app.studentId} · ${app.feeDisplay} · Course activated`);
+            toast('Payment verified · Student enrolled');
+          } else if (act === 'waive') {
+            app.paymentStatus = 'Authorized Waiver';
+            app.status = 'Enrolled';
+            logAudit('Administrator', 'Recorded Fee Waiver', `${app.studentId} · Course activated`);
+            toast('Waiver recorded · Student enrolled');
+          } else if (act === 'cert') {
+            const serial = `HTI-CERT-2027-${String(state.certCounter++).padStart(3, '0')}`;
+            app.certSerial = serial;
+            state.issuedCertificates[serial] = {
+              name: app.name,
+              studentId: app.studentId,
+              courseCode: app.courseCode,
+              courseTitle: app.courseTitle,
+              issuedAt: new Date().toLocaleDateString()
+            };
+            document.getElementById('cert-serial-preview').textContent = serial;
+            logAudit('Administrator', 'Issued Certificate', `${serial} → ${app.studentId} (${app.courseCode})`);
+            toast(`Issued ${serial}`);
+          }
+          renderQueue();
+        });
+      });
+
+      wrap.querySelectorAll('.q-verify').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const serial = btn.dataset.verifySerial;
+          document.getElementById('verify-serial-input').value = serial;
+          document.getElementById('verify-serial-btn').click();
+          document.getElementById('assessment').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderAuditLog() {
+      const wrap = document.getElementById('audit-list');
+      if (!wrap) return;
+      if (!state.auditLog.length) {
+        wrap.innerHTML = `<div class="p-6 text-center rounded-2xl bg-pearl/70 dark:bg-emeraldDeep-950/60 text-xs text-[#5E7069] dark:text-[#9EB6AE]">Administrative actions (approvals, payments, waivers, certificates) are logged here with user &amp; timestamp (FR-17).</div>`;
+        return;
+      }
+      wrap.innerHTML = state.auditLog.map(item => `
+        <div class="p-3.5 rounded-xl bg-pearl/60 dark:bg-emeraldDeep-950/60 border border-mist dark:border-emeraldDeep-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <span class="font-bold text-emeraldDeep-800 dark:text-gold-300">${escapeHtml(item.action)}</span>
+            <span class="mx-1.5 text-[#C8C2B5]">·</span>
+            <span class="text-[#4A5D56] dark:text-[#C2D4CD]">${escapeHtml(item.detail)}</span>
+          </div>
+          <span class="font-mono text-[11px] text-[#5E7069] dark:text-[#9EB6AE]">${escapeHtml(item.actor)} · ${item.ts}</span>
+        </div>
+      `).join('');
+    }
+
+    function initOperations() {
+      const appCourse = document.getElementById('app-course');
+      if (appCourse) {
+        appCourse.innerHTML = COURSES.map(c => `<option value="${c.code}">${c.code} — ${escapeHtml(c.title)} (${c.feeDisplay})</option>`).join('');
+        appCourse.addEventListener('change', updateApplicationSummary);
+        updateApplicationSummary();
+      }
+
+      const form = document.getElementById('admission-form');
+      if (form) {
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          const name = document.getElementById('app-name').value.trim();
+          const contact = document.getElementById('app-contact').value.trim();
+          const errEl = document.getElementById('app-form-error');
+          if (!name || !contact) {
+            errEl.textContent = 'Please enter applicant name and contact details.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          errEl.classList.add('hidden');
+          const c = COURSES.find(x => x.code === appCourse.value) || COURSES[0];
+          const lang = document.getElementById('app-lang').value;
+          const ref = `HTI-APP-2027-${String(state.appCounter++).padStart(3, '0')}`;
+
+          state.applications.unshift({
+            ref, name, contact, courseCode: c.code, courseTitle: c.title,
+            feeDisplay: c.feeDisplay, lang, status: 'Pending',
+            studentId: null, paymentStatus: 'Unpaid', certSerial: null, note: ''
+          });
+
+          document.getElementById('app-ref-display').textContent = ref;
+          document.getElementById('app-confirmation').classList.remove('hidden');
+          form.reset();
+          updateApplicationSummary();
+          logAudit('Applicant', 'Submitted Application', `${ref} · ${name} · ${c.code}`);
+          toast(`Application submitted: ${ref}`);
+        });
+      }
+
+      document.getElementById('copy-ref-btn').addEventListener('click', () => {
+        copyText(document.getElementById('app-ref-display').textContent);
+      });
+      document.getElementById('goto-queue-btn').addEventListener('click', () => setOpsTab('queue'));
+
+      const supForm = document.getElementById('support-form');
+      if (supForm) {
+        supForm.addEventListener('submit', e => {
+          e.preventDefault();
+          const name = document.getElementById('sup-name').value.trim();
+          const msg = document.getElementById('sup-msg').value.trim();
+          if (!name || !msg) { toast('Enter name and query'); return; }
+          const ref = `HTI-SUP-${String(state.supportQueries.length + 1).padStart(3, '0')}`;
+          state.supportQueries.unshift({ ref, name, msg });
+          document.getElementById('support-list').innerHTML = state.supportQueries.map(q => `
+            <div class="p-3 rounded-xl bg-pearl/70 dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-xs">
+              <div class="font-mono font-bold text-emeraldDeep-700 dark:text-gold-300">${q.ref} · ${escapeHtml(q.name)}</div>
+              <div class="mt-1 text-[#4A5D56] dark:text-[#B8CCC4]">${escapeHtml(q.msg)}</div>
+            </div>
+          `).join('');
+          supForm.reset();
+          logAudit('Support', 'Logged Query', `${ref} from ${name}`);
+          toast(`Support query logged: ${ref}`);
+        });
+      }
+
+      renderOpsTabs();
+      renderAuditLog();
+    }
+
+    /* =========================================================================
+       9. PRD SPECIFICATIONS HUB (FR, NFR, SCOPE, INTEGRITY, MVP, DECISIONS, RISKS, FAQ)
+       ========================================================================= */
+    const SPEC_TABS = [
+      { id: 'fr', label: 'FR-01–18' },
+      { id: 'nfr', label: 'NFRs' },
+      { id: 'scope', label: 'Out of Scope' },
+      { id: 'integrity', label: 'Integrity' },
+      { id: 'goals', label: 'Goals & Reports' },
+      { id: 'mvp', label: 'MVP Criteria' },
+      { id: 'decisions', label: 'Open Decisions' },
+      { id: 'risks', label: 'Risks' },
+      { id: 'faq', label: 'FAQ' }
+    ];
+
+    function renderSpecs() {
+      const tabsWrap = document.getElementById('spec-tabs');
+      const body = document.getElementById('spec-content');
+      if (!tabsWrap || !body) return;
+
+      tabsWrap.innerHTML = SPEC_TABS.map(t => {
+        const active = state.specTab === t.id;
+        return `<button type="button" data-spec="${t.id}" class="spec-tab shrink-0 px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors ${active ? 'bg-emeraldDeep-700 text-white border-emeraldDeep-700' : 'bg-white dark:bg-emeraldDeep-900 border-mist dark:border-emeraldDeep-800 text-[#4A5D56] dark:text-[#B8CCC4]'}">${t.label}</button>`;
+      }).join('');
+
+      tabsWrap.querySelectorAll('.spec-tab').forEach(b => {
+        b.addEventListener('click', () => {
+          state.specTab = b.dataset.spec;
+          renderSpecs();
+        });
+      });
+
+      const tab = state.specTab;
+      if (tab === 'fr') {
+        body.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div class="text-sm font-bold text-emeraldDeep-800 dark:text-white">Functional Requirements (FR-01 to FR-18)</div>
+            <input id="fr-filter-input" type="search" value="${escapeHtml(state.frSearch)}" placeholder="Filter requirements..."
+              class="w-full sm:w-56 px-3.5 py-2 rounded-xl bg-pearl dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-xs focus:outline-none focus:border-emeraldDeep-500" />
+          </div>
+          <div id="fr-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>`;
+        const renderFrItems = () => {
+          const q = state.frSearch.trim().toLowerCase();
+          const items = FR_LIST.filter(([code, title, desc]) =>
+            !q || code.toLowerCase().includes(q) || title.toLowerCase().includes(q) || desc.toLowerCase().includes(q));
+          document.getElementById('fr-grid').innerHTML = items.map(([code, title, desc]) => `
+            <div class="p-4 rounded-2xl bg-pearl/70 dark:bg-emeraldDeep-950/60 border border-mist dark:border-emeraldDeep-800">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[11px] font-bold text-gold-600 dark:text-gold-300">${code}</span>
+                <span class="text-xs font-bold text-emeraldDeep-800 dark:text-white">${title}</span>
+              </div>
+              <p class="mt-1.5 text-xs text-[#4A5D56] dark:text-[#B8CCC4]">${desc}</p>
+            </div>
+          `).join('') || `<div class="col-span-full text-xs text-[#5E7069]">No matching requirements.</div>`;
+        };
+        renderFrItems();
+        document.getElementById('fr-filter-input').addEventListener('input', e => {
+          state.frSearch = e.target.value;
+          renderFrItems();
+        });
+      } else if (tab === 'nfr') {
+        body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">${NFR_LIST.map(([t, d]) => `
+          <div class="p-4 rounded-2xl bg-pearl/70 dark:bg-emeraldDeep-950/60 border border-mist dark:border-emeraldDeep-800">
+            <div class="text-xs font-bold text-emeraldDeep-800 dark:text-gold-300">${t}</div>
+            <p class="mt-1.5 text-xs text-[#4A5D56] dark:text-[#B8CCC4]">${d}</p>
+          </div>`).join('')}</div>`;
+      } else if (tab === 'scope') {
+        body.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="p-5 rounded-2xl bg-pearl/70 dark:bg-emeraldDeep-950/60 border border-mist dark:border-emeraldDeep-800">
+            <div class="text-xs font-bold uppercase tracking-wider text-gold-600 dark:text-gold-300 mb-3">Excluded from Initial Release</div>
+            <ul class="space-y-2 text-xs text-[#4A5D56] dark:text-[#B8CCC4]">${OUT_OF_SCOPE.map(x => `<li>· ${x}</li>`).join('')}</ul>
+          </div>
+          <div class="p-5 rounded-2xl bg-pearl/70 dark:bg-emeraldDeep-950/60 border border-mist dark:border-emeraldDeep-800">
+            <div class="text-xs font-bold uppercase tracking-wider text-emeraldDeep-700 dark:text-gold-300 mb-3">Optional Later Features</div>
+            <ul class="space-y-2 text-xs text-[#4A5D56] dark:text-[#B8CCC4]">${OPTIONAL_LATER.map(x => `<li>· ${x}</li>`).join('')}</ul>
+          </div>
+        </div>`;
+      } else if (tab === 'integrity') {
+        body.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${INTEGRITY_ITEMS.map(([t, d]) => `
+          <div class="p-4 rounded-2xl bg-pearl/70 dark:bg-emeraldDeep-950/60 border border-mist dark:border-emeraldDeep-800">
+            <div class="text-xs font-bold text-gold-600 dark:text-gold-300">${t}</div>
+            <p class="mt-1.5 text-xs text-[#4A5D56] dark:text-[#B8CCC4]">${d}</p>
+          </div>`).join('')}</div>`;
+      } else if (tab === 'goals') {
+        body.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-2xl bg-pearl/70 dark:bg-emeraldDeep-950/60 border border-mist dark:border-emeraldDeep-800">
+            <div class="font-bold text-emeraldDeep-800 dark:text-gold-300 mb-1.5">Student Goals (Sec. 2)</div>
+            <p class="text-[#4A5D56] dark:text-[#B8CCC4]">Find courses, verify fee/duration, apply online, access lessons, track progress, pass exams &amp; receive certificate.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-pearl/70 dark:bg-emeraldDeep-950/60 border border-mist dark:border-emeraldDeep-800">
+            <div class="font-bold text-emeraldDeep-800 dark:text-gold-300 mb-1.5">Admin Reports (Sec. 11)</div>
+            <p class="text-[#4A5D56] dark:text-[#B8CCC4]">Applications by status, enrolments by course, fee totals, active students, attendance, pass rates, certificates &amp; CSV export.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-pearl/70 dark:bg-emeraldDeep-950/60 border border-mist dark:border-emeraldDeep-800">
+            <div class="font-bold text-emeraldDeep-800 dark:text-gold-300 mb-1.5">Success Measures</div>
+            <p class="text-[#4A5D56] dark:text-[#B8CCC4]">Track conversion, payment rate, lesson completion, submissions &amp; pass rates. Baseline targets set after first admission cycle.</p>
+          </div>
+        </div>`;
+      } else if (tab === 'mvp') {
+        const done = state.mvpChecks.filter(Boolean).length;
+        body.innerHTML = `
+          <div class="flex items-center justify-between mb-4 text-xs">
+            <span class="font-bold text-emeraldDeep-800 dark:text-white">Acceptance Criteria for MVP (Sec. 12)</span>
+            <span id="mvp-counter" class="font-mono font-bold text-gold-600 dark:text-gold-300">${done} / ${ACCEPTANCE_CRITERIA.length}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${ACCEPTANCE_CRITERIA.map((item, i) => `
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-pearl/70 dark:bg-emeraldDeep-950/60 border border-mist dark:border-emeraldDeep-800 cursor-pointer text-xs">
+              <input type="checkbox" data-mvp="${i}" ${state.mvpChecks[i] ? 'checked' : ''} class="mt-0.5 accent-[#0E513F]" />
+              <span class="text-[#4A5D56] dark:text-[#C2D4CD]">${item}</span>
+            </label>`).join('')}</div>`;
+        body.querySelectorAll('input[data-mvp]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            state.mvpChecks[Number(cb.dataset.mvp)] = cb.checked;
+            document.getElementById('mvp-counter').textContent = `${state.mvpChecks.filter(Boolean).length} / ${ACCEPTANCE_CRITERIA.length}`;
+          });
+        });
+      } else if (tab === 'decisions') {
+        body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">${OPEN_DECISIONS.map(([t, d]) => `
+          <div class="p-4 rounded-2xl bg-pearl/70 dark:bg-emeraldDeep-950/60 border border-mist dark:border-emeraldDeep-800">
+            <div class="text-xs font-bold text-gold-600 dark:text-gold-300">${t}</div>
+            <p class="mt-1.5 text-xs text-[#4A5D56] dark:text-[#B8CCC4]">${d}</p>
+          </div>`).join('')}</div>`;
+      } else if (tab === 'risks') {
+        body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">${RISKS.map(([t, d]) => `
+          <div class="p-4 rounded-2xl bg-pearl/70 dark:bg-emeraldDeep-950/60 border border-mist dark:border-emeraldDeep-800">
+            <div class="text-xs font-bold text-emeraldDeep-800 dark:text-white">${t}</div>
+            <p class="mt-1.5 text-xs text-[#4A5D56] dark:text-[#B8CCC4]">${d}</p>
+          </div>`).join('')}</div>`;
+      } else if (tab === 'faq') {
+        body.innerHTML = `<div class="divide-y divide-mist dark:divide-emeraldDeep-800">${PRD_FAQS.map(([q, a]) => `
+          <details class="py-3.5 group">
+            <summary class="flex items-center justify-between cursor-pointer text-sm font-semibold text-emeraldDeep-800 dark:text-white list-none">
+              <span>${q}</span>
+              <span class="text-gold-500 font-bold group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <p class="mt-2 text-xs text-[#4A5D56] dark:text-[#B8CCC4]">${a}</p>
+          </details>`).join('')}</div>`;
+      }
+    }
+
+    /* =========================================================================
+       10. NAVIGATION, SCROLL-SPY & SAFE BOOTSTRAP
+       ========================================================================= */
+    function initNavigation() {
+      const btn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      const openIcon = document.getElementById('menu-icon-open');
+      const closeIcon = document.getElementById('menu-icon-close');
+
+      const closeMenu = () => {
+        if (!menu) return;
+        menu.classList.add('hidden');
+        if (openIcon) openIcon.classList.remove('hidden');
+        if (closeIcon) closeIcon.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      };
+
+      if (btn && menu) {
+        btn.addEventListener('click', () => {
+          const isOpen = !menu.classList.contains('hidden');
+          if (isOpen) closeMenu();
+          else {
+            menu.classList.remove('hidden');
+            openIcon.classList.add('hidden');
+            closeIcon.classList.remove('hidden');
+            btn.setAttribute('aria-expanded', 'true');
+          }
+        });
+        menu.querySelectorAll('.mobile-nav-link').forEach(a => a.addEventListener('click', closeMenu));
+      }
+
+      // rAF-throttled Scroll Spy
+      const sections = ['overview', 'courses', 'journeys', 'assessment', 'apply', 'specs', 'roadmap']
+        .map(id => document.getElementById(id)).filter(Boolean);
+      const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+      let spyTicking = false;
+
+      const updateSpy = () => {
+        spyTicking = false;
+        const y = window.scrollY + 130;
+        let activeId = null;
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+          activeId = 'roadmap';
+        } else {
+          for (const sec of sections) {
+            if (sec.offsetTop <= y) activeId = sec.id;
+          }
+        }
+        navLinks.forEach(a => {
+          const isActive = activeId && a.getAttribute('href') === `#${activeId}`;
+          a.classList.toggle('bg-emeraldDeep-50', Boolean(isActive));
+          a.classList.toggle('dark:bg-emeraldDeep-900', Boolean(isActive));
+          a.classList.toggle('text-emeraldDeep-800', Boolean(isActive));
+          a.classList.toggle('dark:text-gold-300', Boolean(isActive));
+        });
+      };
+
+      window.addEventListener('scroll', () => {
+        if (!spyTicking) {
+          spyTicking = true;
+          requestAnimationFrame(updateSpy);
+        }
+      }, { passive: true });
+    }
+
+    function bootstrap() {
+      try {
+        initTheme();
+        initNavigation();
+        initMacbookScroll();
+
+        renderDeptFilters();
+        renderCourses();
+        renderJourneys();
+        renderRolesAndPhases();
+        initGradingAndCertificate();
+        initOperations();
+        renderSpecs();
+
+        // Course controls
+        document.getElementById('course-search').addEventListener('input', e => {
+          state.search = e.target.value;
+          renderCourses();
+        });
+        document.getElementById('course-sort').addEventListener('change', e => {
+          state.sort = e.target.value;
+          renderCourses();
+        });
+        document.getElementById('view-cards-btn').addEventListener('click', () => {
+          state.view = 'cards';
+          renderCourses();
+        });
+        document.getElementById('view-table-btn').addEventListener('click', () => {
+          state.view = 'table';
+          renderCourses();
+        });
+        document.getElementById('export-csv-btn').addEventListener('click', exportCoursesCSV);
+
+        // Laptop screen clickable department shortcuts
+        document.querySelectorAll('.mb-dept-link').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.dept = btn.dataset.dept;
+            renderDeptFilters();
+            renderCourses();
+            document.getElementById('courses').scrollIntoView({ behavior: 'smooth' });
+          });
+        });
+
+        // Drawer close & apply
+        document.getElementById('drawer-backdrop').addEventListener('click', closeCourseDrawer);
+        document.getElementById('drawer-close').addEventListener('click', closeCourseDrawer);
+        document.getElementById('drawer-close-btn').addEventListener('click', closeCourseDrawer);
+        document.getElementById('drawer-apply-btn').addEventListener('click', () => {
+          if (state.drawerCourse) selectCourseAndApply(state.drawerCourse.code);
+        });
+        window.addEventListener('keydown', e => { if (e.key === 'Escape') closeCourseDrawer(); });
+
+        // Footer Assistance Copy Button
+        const copyAssistBtn = document.getElementById('copy-assist-btn');
+        if (copyAssistBtn) {
+          copyAssistBtn.addEventListener('click', () => copyText('9697430658'));
+        }
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootstrap);
+    } else {
+      bootstrap();
+    }
+  </script>
+</body>
+</html>
