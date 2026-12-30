@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -621,6 +621,316 @@
       background: linear-gradient(to top, #272729, #050505);
     }
 
+    /* =========================================================================
+       3. VORTEX RING SHOWCASE SECTION (Scoped Verra 3D Torus & Typewriter)
+       ========================================================================= */
+    .hti-vortex-frame {
+      --vu: 1px;
+      position: relative;
+      width: 100%;
+      height: clamp(500px, 74vh, 710px);
+      border-radius: 24px;
+      overflow: hidden;
+      background: #000000;
+      border: 1px solid rgba(197, 164, 98, 0.22);
+      box-shadow:
+        0 28px 70px -24px rgba(0, 0, 0, 0.88),
+        0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+      isolation: isolate;
+    }
+    .hti-vortex-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+      z-index: 5;
+    }
+    #hti-vortex-ring {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+    }
+    .vx-nav {
+      position: absolute;
+      z-index: 3;
+      left: calc(var(--vu) * 26);
+      right: calc(var(--vu) * 24);
+      top: calc(var(--vu) * 24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .vx-brand {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--vu) * 8);
+      font-weight: 600;
+      font-size: max(13px, calc(var(--vu) * 16.5));
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+    .vx-brand svg {
+      width: max(18px, calc(var(--vu) * 20));
+      height: max(18px, calc(var(--vu) * 20));
+    }
+    .vx-navr {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--vu) * 6);
+    }
+    .vx-pill {
+      display: flex;
+      align-items: center;
+      height: max(28px, calc(var(--vu) * 30));
+      padding: 0 calc(var(--vu) * 6);
+      border-radius: max(8px, calc(var(--vu) * 8));
+      background: rgba(150, 150, 150, 0.30);
+      -webkit-backdrop-filter: blur(14px) saturate(1.2);
+      backdrop-filter: blur(14px) saturate(1.2);
+    }
+    .vx-pill a {
+      padding: 0 calc(var(--vu) * 7);
+      font-size: max(11.5px, calc(var(--vu) * 13));
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.9);
+      transition: color 0.2s ease;
+    }
+    .vx-pill a:hover {
+      color: #ffffff;
+    }
+    .vx-connect {
+      display: grid;
+      place-items: center;
+      height: max(28px, calc(var(--vu) * 30));
+      padding: 0 max(11px, calc(var(--vu) * 13));
+      border-radius: max(8px, calc(var(--vu) * 8));
+      background: #ffffff;
+      color: #111111;
+      font-size: max(11.5px, calc(var(--vu) * 13));
+      font-weight: 600;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .vx-connect:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px -6px rgba(255, 160, 110, 0.55);
+    }
+    .vx-hero {
+      position: absolute;
+      z-index: 3;
+      left: 0;
+      right: 0;
+      top: calc(var(--vu) * 405);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 18px;
+    }
+    .vx-word {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: calc(var(--vu) * 138);
+    }
+    .vx-word h2 {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: calc(var(--vu) * 148);
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      white-space: pre;
+      background: linear-gradient(12deg, #fffaf6 28%, #ffe6d6 46%, #ffbc98 66%, #ff8f62 88%, #ff7a4c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      padding: 0 0.02em;
+      min-width: 0.1em;
+    }
+    .vx-caret {
+      width: max(2px, calc(var(--vu) * 2));
+      height: calc(var(--vu) * 108);
+      margin-left: calc(var(--vu) * 7);
+      background: #ffb48c;
+      border-radius: 1px;
+      transform: translateY(calc(var(--vu) * 3));
+    }
+    .vx-sub {
+      margin-top: calc(var(--vu) * 20);
+      font-size: max(13.5px, calc(var(--vu) * 17));
+      line-height: max(20px, calc(var(--vu) * 23));
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.9);
+      letter-spacing: -0.005em;
+      max-width: 540px;
+    }
+    .vx-cta {
+      margin-top: calc(var(--vu) * 18);
+      display: inline-grid;
+      place-items: center;
+      height: max(38px, calc(var(--vu) * 41));
+      padding: 0 max(16px, calc(var(--vu) * 18));
+      border-radius: max(10px, calc(var(--vu) * 10));
+      background: #ffffff;
+      color: #0b0b0b;
+      font-size: max(13px, calc(var(--vu) * 14.5));
+      font-weight: 600;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .vx-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 10px 30px -8px rgba(255, 120, 80, 0.6);
+    }
+    @media (max-width: 767px) {
+      .hti-vortex-frame {
+        height: clamp(460px, 72svh, 580px);
+        border-radius: 20px;
+      }
+      .vx-pill {
+        display: none;
+      }
+      .vx-hero {
+        top: calc(var(--vu) * 435 + var(--voy, 0px));
+      }
+      .vx-word {
+        height: auto;
+      }
+      .vx-word h2 {
+        font-size: min(calc(var(--vu) * 140), 17vw);
+      }
+      .vx-caret {
+        height: min(calc(var(--vu) * 102), 12.5vw);
+      }
+      .vx-sub {
+        font-size: 13.5px;
+        line-height: 20px;
+        margin-top: 14px;
+      }
+      .vx-cta {
+        font-size: 13px;
+        height: 38px;
+        margin-top: 16px;
+      }
+    }
+
+    /* =========================================================================
+       4. ACETERNITY COVER (Warp Speed Beams, CircleIcon & SparklesCore)
+       ========================================================================= */
+    .ac-cover {
+      position: relative;
+      display: inline-block;
+      background-color: #171717;
+      padding: 0.35rem 0.65rem;
+      border-radius: 0.2rem;
+      transition: background-color 200ms ease, box-shadow 200ms ease;
+      cursor: pointer;
+      vertical-align: baseline;
+      user-select: none;
+      outline: none;
+    }
+    .ac-cover:hover,
+    .ac-cover.is-hovered {
+      background-color: #171717;
+      box-shadow: 0 0 28px -6px rgba(59, 130, 246, 0.45);
+    }
+    .ac-cover:focus-visible {
+      outline: 2px solid #3b82f6;
+      outline-offset: 3px;
+    }
+    .ac-sparkles-wrap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 200ms ease;
+      pointer-events: none;
+      border-radius: inherit;
+    }
+    .ac-cover:hover .ac-sparkles-wrap,
+    .ac-cover.is-hovered .ac-sparkles-wrap {
+      opacity: 1;
+    }
+    @keyframes acSparkleScroll {
+      0% { transform: translate3d(-50%, 0, 0); }
+      100% { transform: translate3d(0%, 0, 0); }
+    }
+    .ac-sparkles-track {
+      width: 200%;
+      height: 100%;
+      display: flex;
+      will-change: transform;
+    }
+    .ac-cover:hover .ac-sparkles-track,
+    .ac-cover.is-hovered .ac-sparkles-track {
+      animation: acSparkleScroll 10s linear infinite;
+    }
+    .ac-sparkles-canvas {
+      width: 50%;
+      height: 100%;
+      display: block;
+    }
+    .ac-beams-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      border-radius: inherit;
+      z-index: 10;
+    }
+    .ac-beam-svg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: 1px;
+      pointer-events: none;
+    }
+    @keyframes acWarpShake {
+      0%   { transform: scale(0.8) translate3d(0, 0, 0); }
+      20%  { transform: scale(0.8) translate3d(-4px, 3px, 0); }
+      40%  { transform: scale(0.8) translate3d(4px, -3px, 0); }
+      60%  { transform: scale(0.8) translate3d(-4px, 3px, 0); }
+      80%  { transform: scale(0.8) translate3d(4px, -3px, 0); }
+      100% { transform: scale(0.8) translate3d(0, 0, 0); }
+    }
+    .ac-cover-text {
+      position: relative;
+      z-index: 20;
+      display: inline-block;
+      color: #ffffff;
+      transition: transform 200ms ease, color 200ms ease;
+      will-change: transform;
+    }
+    .ac-cover:hover .ac-cover-text,
+    .ac-cover.is-hovered .ac-cover-text {
+      color: #ffffff;
+      animation: acWarpShake 0.2s linear infinite;
+    }
+    .ac-circle-icon {
+      position: absolute;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 9999px;
+      background-color: #ffffff;
+      opacity: 0.2;
+      pointer-events: none;
+      z-index: 25;
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      transition: opacity 150ms ease;
+    }
+    .ac-cover:hover .ac-circle-icon,
+    .ac-cover.is-hovered .ac-circle-icon {
+      display: none;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .mb-track { height: auto !important; }
       .mb-stage {
@@ -655,7 +965,11 @@
         transition: none !important;
       }
       .animate-card-enter,
-      .panel-animate {
+      .panel-animate,
+      .ac-cover:hover .ac-cover-text,
+      .ac-cover.is-hovered .ac-cover-text,
+      .ac-cover:hover .ac-sparkles-track,
+      .ac-cover.is-hovered .ac-sparkles-track {
         animation: none !important;
       }
     }
@@ -698,7 +1012,7 @@
         <!-- Actions -->
         <div class="flex items-center gap-2 shrink-0">
           <button id="theme-toggle" type="button" aria-label="Toggle color theme"
-            class="w-9 h-9 rounded-xl bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-700/80 flex items-center justify-center text-emeraldDeep-700 dark:text-gold-300 hover:border-emeraldDeep-400 transition-all hover:scale-105 active:scale-95">
+            class="hidden w-9 h-9 rounded-xl bg-white dark:bg-emeraldDeep-900 border border-mist dark:border-emeraldDeep-700/80 items-center justify-center text-emeraldDeep-700 dark:text-gold-300 hover:border-emeraldDeep-400 transition-all hover:scale-105 active:scale-95">
             <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="4" /><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
             </svg>
@@ -989,6 +1303,46 @@
         </div>
       </section>
 
+      <!-- ================= INTERACTIVE VORTEX RING SANCTUARY SHOWCASE ================= -->
+      <section id="sanctuary" class="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pb-16 sm:pb-24">
+        <div class="reveal-depth hti-vortex-frame" id="hti-vortex-frame">
+          <canvas id="hti-vortex-ring" aria-hidden="true"></canvas>
+
+          <!-- Internal Minimal Header inside Framed Stage -->
+          <div class="vx-nav">
+            <a class="vx-brand" href="#top" aria-label="Halqa-e-Tawheed Islamiya">
+              <svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 2.2 16.2 8.4 10 14.6 3.8 8.4Z" />
+                <path d="M3.8 12.4 10 18.2 16.2 12.4" />
+              </svg>
+              <span>Halqa-e-Tawheed</span>
+            </a>
+            <div class="vx-navr">
+              <div class="vx-pill">
+                <a href="#courses">Courses</a>
+                <a href="#journeys">Circles</a>
+                <a href="#assessment">Certificates</a>
+              </div>
+              <a class="vx-connect" href="#apply">Enroll</a>
+            </div>
+          </div>
+
+          <!-- Luminous Typewriter Centerpiece -->
+          <div class="vx-hero">
+            <div class="vx-word">
+              <h2 id="vx-word" aria-live="off">Tawheed</h2>
+              <span class="vx-caret" id="vx-caret"></span>
+            </div>
+            <span class="sr-only">Tawheed, Quran, Circles and Seekers</span>
+            <p class="vx-sub">
+              Halqa-e-Tawheed Islamiya provides a structured online space<br class="hidden sm:inline" />
+              for seekers to learn authentic Islamic sciences with clarity.
+            </p>
+            <a class="vx-cta" href="#apply">Start admission now</a>
+          </div>
+        </div>
+      </section>
+
       <!-- ================= SECTION 5 & APPENDIX A: 12-COURSE CATALOGUE ================= -->
       <section id="courses" class="scroll-mt-20 border-t border-mist/80 dark:border-emeraldDeep-800/70 bg-pearl/70 dark:bg-emeraldDeep-900/25 py-16 sm:py-24">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
@@ -1206,7 +1560,7 @@
                   English. Verified by Serial.
                 </h3>
 
-                <div class="mt-5 p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#FDFBF6] via-white to-[#F7F3E7] dark:from-[#0A201A] dark:via-[#081A15] dark:to-[#0C261F] border-2 border-gold-300/70 dark:border-gold-500/40 relative text-center overflow-hidden shadow-inner">
+                <div class="mt-5 p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#FDFBF6] via-white to-[#F7F3E7] dark:from-[#0A201A] dark:via-[#081A15] dark:to-[#0C261F] border-2 border-gold-300/70 dark:border-gold-500/40 relative text-center overflow-hidden">
                   <span class="pointer-events-none absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-gold-400/70 rounded-tl-sm" aria-hidden="true"></span>
                   <span class="pointer-events-none absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-gold-400/70 rounded-tr-sm" aria-hidden="true"></span>
                   <span class="pointer-events-none absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-gold-400/70 rounded-bl-sm" aria-hidden="true"></span>
@@ -1614,7 +1968,7 @@
       </section>
     </main>
 
-    <!-- ================= SECTION 16: FOOTER, DOCUMENT CONTROL & DEVELOPER CREDIT ================= -->
+    <!-- ================= SECTION 16: FOOTER, DOCUMENT CONTROL & CREDIT ================= -->
     <footer class="border-t border-mist dark:border-emeraldDeep-800 bg-pearl dark:bg-emeraldDeep-950 py-12">
       <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-5 pb-7 border-b border-mist dark:border-emeraldDeep-800">
@@ -1632,40 +1986,68 @@
           </div>
         </div>
 
-        <!-- Developer Credit: Farman — ForgeSoftwares & Website/Software Inquiry Contact -->
-        <div class="mt-6 p-4 sm:p-5 rounded-2xl bg-white/90 dark:bg-emeraldDeep-900/65 border border-mist dark:border-emeraldDeep-800 pure-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="space-y-1 text-xs">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2 py-0.5 rounded-md bg-emeraldDeep-50 dark:bg-emeraldDeep-950 border border-emeraldDeep-200/80 dark:border-emeraldDeep-700 text-[10px] font-bold uppercase tracking-wider text-emeraldDeep-700 dark:text-gold-300">
-                Developer Credit
-              </span>
-              <span class="font-bold text-emeraldDeep-800 dark:text-white text-sm">
-                Farman · ForgeSoftwares
-              </span>
-            </div>
-            <p class="text-[#42554E] dark:text-[#BFD1CA] leading-relaxed">
-              Designed &amp; developed by <strong class="text-emeraldDeep-800 dark:text-gold-200">Farman (ForgeSoftwares)</strong>. To build modern websites or custom softwares like this, visit
-              <a href="https://forgesoftwares.in" target="_blank" rel="noopener noreferrer"
-                class="font-bold text-emeraldDeep-800 dark:text-gold-300 underline decoration-gold-400/70 underline-offset-2 hover:text-emeraldDeep-600">forgesoftwares.in</a>
-              or call/contact cell
-              <a href="tel:9697430658" class="font-mono font-bold text-emeraldDeep-800 dark:text-white hover:underline">9697430658</a>.
-            </p>
-          </div>
+        <!-- Developer Credit: Farman — ForgeSoftwares & Aceternity Cover Warp-Speed Card -->
+        <div class="mt-7 p-6 sm:p-8 rounded-3xl bg-neutral-950/95 border border-emeraldDeep-700/60 pure-card relative overflow-hidden">
+          <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-emeraldDeep-600/15 blur-3xl" aria-hidden="true"></div>
+          <div class="pointer-events-none absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-gold-400/10 blur-3xl" aria-hidden="true"></div>
 
-          <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs">
-            <a href="https://forgesoftwares.in" target="_blank" rel="noopener noreferrer"
-              class="btn-sheen inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emeraldDeep-700 hover:bg-emeraldDeep-600 text-white font-semibold shadow-sm transition-all active:scale-95">
-              <span>Visit forgesoftwares.in</span>
-              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-              </svg>
-            </a>
-            <a href="tel:9697430658"
-              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-pearl dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-700 font-mono font-bold text-emeraldDeep-800 dark:text-gold-200 hover:border-emeraldDeep-400 transition-colors">
-              <span>Cell: 9697430658</span>
-            </a>
-            <button id="copy-assist-btn" type="button" aria-label="Copy Farman ForgeSoftwares cell number"
-              class="px-3 py-2 rounded-xl bg-white dark:bg-emeraldDeep-950 border border-mist dark:border-emeraldDeep-800 text-[11px] font-semibold hover:border-emeraldDeep-400 transition-colors">Copy</button>
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-3 max-w-2xl">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-md bg-emeraldDeep-900/90 border border-emeraldDeep-700/80 text-[10px] font-bold uppercase tracking-[0.16em] text-gold-300">
+                  Developer Credit
+                </span>
+                <span class="text-sm font-bold text-white tracking-tight">
+                  Farman · ForgeSoftwares
+                </span>
+              </div>
+
+              <!-- Aceternity Cover Warp-Speed Headline -->
+              <h3 class="text-2xl sm:text-3xl lg:text-[2.45rem] font-semibold tracking-tight leading-[1.22] relative z-20 py-1 bg-clip-text text-transparent bg-gradient-to-b from-neutral-300 via-white to-white">
+                Build amazing websites &amp; softwares <br class="hidden sm:inline" />
+                at
+                <span id="forge-cover" class="ac-cover group/cover" tabindex="0" role="button" aria-label="Hover or tap for warp speed animation">
+                  <span class="ac-sparkles-wrap" aria-hidden="true">
+                    <span class="ac-sparkles-track">
+                      <canvas class="ac-sparkles-canvas"></canvas>
+                      <canvas class="ac-sparkles-canvas"></canvas>
+                    </span>
+                  </span>
+                  <span class="ac-beams-layer" aria-hidden="true"></span>
+                  <span class="ac-cover-text">warp speed</span>
+                  <span class="ac-circle-icon -right-[2px] -top-[2px]" aria-hidden="true"></span>
+                  <span class="ac-circle-icon -bottom-[2px] -right-[2px]" style="animation-delay: 0.4s" aria-hidden="true"></span>
+                  <span class="ac-circle-icon -left-[2px] -top-[2px]" style="animation-delay: 0.8s" aria-hidden="true"></span>
+                  <span class="ac-circle-icon -bottom-[2px] -left-[2px]" style="animation-delay: 1.6s" aria-hidden="true"></span>
+                </span>
+              </h3>
+
+              <p class="text-xs sm:text-sm text-[#BFD1CA] leading-relaxed">
+                Designed &amp; developed by <strong class="text-gold-200">Farman (ForgeSoftwares)</strong>. To build modern websites or custom softwares like this, visit
+                <a href="https://forgesoftwares.in" target="_blank" rel="noopener noreferrer"
+                  class="font-bold text-gold-300 underline decoration-gold-400/70 underline-offset-2 hover:text-white transition-colors">forgesoftwares.in</a>
+                or call/contact cell
+                <a href="tel:9697430658" class="font-mono font-bold text-white hover:underline">9697430658</a>.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap lg:flex-col items-stretch sm:items-center lg:items-end gap-2.5 shrink-0 text-xs">
+              <a href="https://forgesoftwares.in" target="_blank" rel="noopener noreferrer"
+                class="btn-sheen inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emeraldDeep-600 hover:bg-emeraldDeep-500 text-white font-semibold shadow-md transition-all active:scale-95">
+                <span>Visit forgesoftwares.in</span>
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </a>
+              <div class="flex items-center gap-2">
+                <a href="tel:9697430658"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emeraldDeep-950 border border-emeraldDeep-700 font-mono font-bold text-gold-200 hover:border-gold-400/60 transition-colors">
+                  <span>Cell: 9697430658</span>
+                </a>
+                <button id="copy-assist-btn" type="button" aria-label="Copy Farman ForgeSoftwares cell number"
+                  class="px-3.5 py-2 rounded-xl bg-emeraldDeep-950 border border-emeraldDeep-800 text-[11px] font-semibold text-[#D5E3DD] hover:border-gold-400/60 transition-colors">Copy</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1916,7 +2298,7 @@
     ];
 
     /* =========================================================================
-       2. SESSION STATE & HELPERS
+       2. SESSION STATE, HELPERS & SCROLL-REVEAL DEPTH OBSERVER
        ========================================================================= */
     const state = {
       dept: 'All',
@@ -1956,7 +2338,7 @@
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 220);
-      }, 2600);
+      }, 2400);
     }
 
     function copyText(text) {
@@ -1983,21 +2365,19 @@
       renderOpsTabs();
     }
 
-    /* =========================================================================
-       2B. DEPTH SCROLL-REVEAL OBSERVER
-       ========================================================================= */
     function initDepthReveal() {
-      const targets = document.querySelectorAll('.reveal-depth');
+      const targets = Array.from(document.querySelectorAll('.reveal-depth'));
       if (!targets.length) return;
-      if (!('IntersectionObserver' in window) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion || !('IntersectionObserver' in window)) {
         targets.forEach(el => el.classList.add('is-visible'));
         return;
       }
-      const io = new IntersectionObserver((entries, observer) => {
+      const io = new IntersectionObserver(entries => {
         entries.forEach(entry => {
           if (entry.isIntersecting) {
             entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
+            io.unobserve(entry.target);
           }
         });
       }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
@@ -2006,34 +2386,516 @@
     }
 
     /* =========================================================================
-       3. THEME TOGGLE (Light Ivory Default, Optional Dark Sanctuary)
+       3. THEME LOCK (Dark Sanctuary Default & Only Mode)
        ========================================================================= */
     function initTheme() {
       const root = document.documentElement;
-      let saved = null;
-      try { saved = localStorage.getItem('hti-theme'); } catch (e) {}
+      root.classList.add('dark');
+      try { localStorage.setItem('hti-theme', 'dark'); } catch (e) {}
+      const sun = document.getElementById('icon-sun');
+      const moon = document.getElementById('icon-moon');
+      if (sun && moon) {
+        sun.classList.remove('hidden');
+        moon.classList.add('hidden');
+      }
+      updateGradeUI();
+    }
 
-      const applyTheme = (isDark) => {
-        root.classList.toggle('dark', isDark);
-        const sun = document.getElementById('icon-sun');
-        const moon = document.getElementById('icon-moon');
-        if (sun && moon) {
-          sun.classList.toggle('hidden', !isDark);
-          moon.classList.toggle('hidden', isDark);
+    /* =========================================================================
+       3B. VORTEX RING SHOWCASE ENGINE (Verra 3D Torus + Typewriter, Viewport-Aware)
+       ========================================================================= */
+    function initVortexShowcase() {
+      const frame = document.getElementById('hti-vortex-frame');
+      const cv = document.getElementById('hti-vortex-ring');
+      const wordEl = document.getElementById('vx-word');
+      const caret = document.getElementById('vx-caret');
+      if (!frame || !cv || !wordEl || !caret) return;
+
+      const ctx = cv.getContext('2d');
+      if (!ctx) return;
+
+      const glow = document.createElement('canvas');
+      const gx = glow.getContext('2d');
+      const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const t0 = performance.now();
+      const clock = () => (performance.now() - t0) / 1000;
+
+      let W = 0, H = 0, U = 1, dpr = 1, narrow = false, OY = 0;
+      const N = 196, STEPS = 40;
+      let px = 0, py = 0, tpx = 0, tpy = 0;
+
+      window.addEventListener('pointermove', e => {
+        tpx = (e.clientX / Math.max(1, window.innerWidth) - 0.5);
+        tpy = (e.clientY / Math.max(1, window.innerHeight) - 0.5);
+      }, { passive: true });
+
+      function ringGeom() {
+        const cx = W / 2 + 34 * U + px * 14 * U;
+        const cy = -212 * U + OY + py * 10 * U;
+        const ri = 435 * U;
+        const ro = 652 * U;
+        const VMIN = Math.PI * 0.3;
+        const a = (ro - ri) / (1 + Math.cos(VMIN));
+        return { cx, cy, ri, ro, R: ri + a, a, VMIN };
+      }
+
+      function rgrad(c, g, s, stops) {
+        const gr = c.createRadialGradient(g.cx * s, g.cy * s, g.ri * s, g.cx * s, g.cy * s, g.ro * s);
+        for (const [o, col] of stops) gr.addColorStop(o, col);
+        return gr;
+      }
+
+      const BODY = [[0,'#b01e50'],[.12,'#9c1236'],[.4,'#860c18'],[.7,'#9c1a0a'],[.9,'#c63c0e'],[1,'#e85a18']];
+      const HI = [
+        [0,'rgba(255,130,185,.85)'],[.08,'rgba(255,84,138,.95)'],[.28,'rgba(255,56,80,.95)'],
+        [.55,'rgba(255,58,44,.95)'],[.8,'rgba(255,92,36,1)'],[.94,'rgba(255,122,44,1)'],[1,'rgba(255,150,70,1)']
+      ];
+      const pts = new Float32Array((STEPS + 1) * 4);
+      const cxy = new Float32Array((STEPS + 1) * 2);
+
+      function strand(g, ui, P, t) {
+        for (let j = 0; j <= STEPS; j++) {
+          const q = j / STEPS;
+          const r = g.ri + (g.ro - g.ri) * q;
+          const th = ui + P.k * Math.pow(1 - q, 4.2) + 0.05 * P.k * q * q + 0.02 * Math.sin(q * Math.PI) * Math.sin(ui * 3 + t * 0.4);
+          cxy[j * 2] = g.cx + r * Math.cos(th);
+          cxy[j * 2 + 1] = g.cy + r * Math.sin(th) * P.tilt;
         }
-        updateGradeUI();
-      };
+        for (let j = 0; j <= STEPS; j++) {
+          const a0 = Math.max(0, j - 1), a1 = Math.min(STEPS, j + 1);
+          const tx = cxy[a1 * 2] - cxy[a0 * 2], ty = cxy[a1 * 2 + 1] - cxy[a0 * 2 + 1];
+          const L = Math.hypot(tx, ty) || 1, nx = -ty / L, ny = tx / L;
+          const q = j / STEPS, e = Math.min(1, q / 0.28);
+          const w = (0.15 + P.w * e * e * (3 - 2 * e) * (1 - 0.25 * q)) * U;
+          pts[j * 4] = cxy[j * 2] + nx * w;
+          pts[j * 4 + 1] = cxy[j * 2 + 1] + ny * w;
+          pts[j * 4 + 2] = cxy[j * 2] - nx * w;
+          pts[j * 4 + 3] = cxy[j * 2 + 1] - ny * w;
+        }
+      }
 
-      applyTheme(saved === 'dark');
+      function ribbon(c, s) {
+        c.beginPath();
+        for (let j = 0; j <= STEPS; j++) j ? c.lineTo(pts[j * 4] * s, pts[j * 4 + 1] * s) : c.moveTo(pts[0] * s, pts[1] * s);
+        for (let j = STEPS; j >= 0; j--) c.lineTo(pts[j * 4 + 2] * s, pts[j * 4 + 3] * s);
+        c.closePath();
+      }
 
-      const btn = document.getElementById('theme-toggle');
-      if (btn) {
-        btn.addEventListener('click', () => {
-          const next = !root.classList.contains('dark');
-          try { localStorage.setItem('hti-theme', next ? 'dark' : 'light'); } catch (e) {}
-          applyTheme(next);
+      function edge(c, s) {
+        c.beginPath();
+        for (let j = 0; j <= STEPS; j++) j ? c.lineTo(pts[j * 4] * s, pts[j * 4 + 1] * s) : c.moveTo(pts[0] * s, pts[1] * s);
+      }
+
+      function params(t) {
+        return { spin: t * 0.06, k: 0.42 * (1 + 0.12 * Math.sin(t * 0.55)), w: 3.3, tilt: 1.03 + py * 0.035 };
+      }
+
+      function order(spin) {
+        const out = [];
+        for (let i = 0; i < N; i++) {
+          const ui = (i / N) * Math.PI * 2 + spin;
+          out.push([((ui + Math.PI / 2) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), ui]);
+        }
+        return out.sort((a, b) => a[0] - b[0]).map(o => o[1]);
+      }
+
+      function draw(t) {
+        if (!W || !H || !glow.width || !glow.height) return;
+        const g = ringGeom(), P = params(t), list = order(P.spin);
+        const gs = glow.width / W, s = dpr;
+
+        gx.setTransform(1, 0, 0, 1, 0, 0);
+        gx.clearRect(0, 0, glow.width, glow.height);
+        gx.globalCompositeOperation = 'lighter';
+        gx.lineWidth = 2.2 * U * gs * 2.4;
+        gx.strokeStyle = rgrad(gx, g, gs, HI);
+        gx.globalAlpha = 0.7;
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.clearRect(0, 0, cv.width, cv.height);
+
+        let halo = ctx.createRadialGradient(g.cx * s, g.cy * s, (g.ro - 16 * U) * s, g.cx * s, g.cy * s, (g.ro + 70 * U) * s);
+        halo.addColorStop(0, 'rgba(255,110,30,0)');
+        halo.addColorStop(0.2, 'rgba(255,100,30,.42)');
+        halo.addColorStop(1, 'rgba(255,70,20,0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, cv.width, cv.height);
+
+        const ih = ctx.createRadialGradient(g.cx * s, g.cy * s, (g.ri - 18 * U) * s, g.cx * s, g.cy * s, (g.ri + 10 * U) * s);
+        ih.addColorStop(0, 'rgba(255,80,150,0)');
+        ih.addColorStop(0.85, 'rgba(255,80,150,.09)');
+        ih.addColorStop(1, 'rgba(255,80,150,0)');
+        ctx.fillStyle = ih;
+        ctx.fillRect(0, 0, cv.width, cv.height);
+
+        const amb = rgrad(ctx, g, s, [[0,'rgba(200,20,70,.0)'],[.05,'rgba(170,14,50,.35)'],[.5,'rgba(120,8,14,.45)'],[.95,'rgba(170,40,6,.4)'],[1,'rgba(0,0,0,0)']]);
+        ctx.fillStyle = amb;
+        ctx.beginPath();
+        ctx.ellipse(g.cx * s, g.cy * s, g.ro * s, g.ro * s * P.tilt, 0, 0, Math.PI * 2);
+        ctx.ellipse(g.cx * s, g.cy * s, g.ri * s, g.ri * s * P.tilt, 0, 0, Math.PI * 2, true);
+        ctx.fill('evenodd');
+
+        const body = rgrad(ctx, g, s, BODY), hi = rgrad(ctx, g, s, HI);
+        ctx.lineJoin = 'round';
+        for (const ui of list) {
+          strand(g, ui, P, t);
+          ctx.globalCompositeOperation = 'source-over';
+          ribbon(ctx, s);
+          ctx.fillStyle = body;
+          ctx.fill();
+          ctx.globalCompositeOperation = 'lighter';
+          edge(ctx, s);
+          ctx.lineWidth = 1.45 * U * s;
+          ctx.strokeStyle = hi;
+          ctx.stroke();
+          edge(gx, gs);
+          gx.stroke();
+        }
+
+        gx.globalAlpha = 1;
+        gx.lineWidth = 9 * U * gs;
+        gx.strokeStyle = 'rgba(255,100,32,1)';
+        gx.beginPath();
+        gx.ellipse(g.cx * gs, g.cy * gs, (g.ro - 2 * U) * gs, (g.ro - 2 * U) * gs * P.tilt, 0, 0, Math.PI * 2);
+        gx.stroke();
+
+        gx.strokeStyle = 'rgba(255,90,160,.8)';
+        gx.lineWidth = 5 * U * gs;
+        gx.beginPath();
+        gx.ellipse(g.cx * gs, g.cy * gs, (g.ri + 2 * U) * gs, (g.ri + 2 * U) * gs * P.tilt, 0, 0, Math.PI * 2);
+        gx.stroke();
+
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineWidth = 1.6 * U * s;
+        ctx.strokeStyle = 'rgba(255,128,52,.9)';
+        ctx.beginPath();
+        ctx.ellipse(g.cx * s, g.cy * s, (g.ro - 1.5 * U) * s, (g.ro - 1.5 * U) * s * P.tilt, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.filter = `blur(${8 * U * s}px)`;
+        ctx.globalAlpha = 1;
+        ctx.drawImage(glow, 0, 0, cv.width, cv.height);
+        ctx.filter = 'none';
+        ctx.globalAlpha = 1;
+      }
+
+      const WORDS = ['Tawheed', 'Quran', 'Circles', 'Seekers'];
+      const HOLD = 2.6, DEL = 0.07, TYPE = 0.1;
+      const seg = WORDS.map(w => HOLD + w.length * DEL + 0.25);
+      const cyc = WORDS.reduce((acc, w, i) => acc + seg[i] + WORDS[(i + 1) % WORDS.length].length * TYPE + 0.15, 0);
+
+      function typed(t) {
+        let x = ((t % cyc) + cyc) % cyc;
+        for (let i = 0; i < WORDS.length; i++) {
+          const w = WORDS[i], nx = WORDS[(i + 1) % WORDS.length];
+          if (x < HOLD) return { s: w, hold: true, x };
+          x -= HOLD;
+          const dd = w.length * DEL;
+          if (x < dd) return { s: w.slice(0, w.length - Math.floor(x / DEL) - 1) };
+          x -= dd;
+          if (x < 0.25) return { s: '' };
+          x -= 0.25;
+          const tt = nx.length * TYPE;
+          if (x < tt) return { s: nx.slice(0, Math.floor(x / TYPE) + 1) };
+          x -= tt;
+          if (x < 0.15) return { s: nx };
+          x -= 0.15;
+        }
+        return { s: WORDS[0], hold: true, x: 0 };
+      }
+
+      let lastWord = '';
+      function type(t) {
+        const r = typed(t);
+        if (r.s !== lastWord) {
+          wordEl.textContent = r.s || '\u200B';
+          lastWord = r.s;
+        }
+        caret.style.opacity = r.hold ? (Math.floor((r.x + 0.2) / 0.55) % 2 ? '0.15' : '1') : '1';
+      }
+
+      function layout() {
+        const r = frame.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        W = r.width;
+        H = r.height;
+        narrow = window.innerWidth < 768;
+        U = narrow ? W / 600 : Math.min(W / 1052, H / 754);
+        frame.style.setProperty('--vu', U + 'px');
+        OY = 0;
+        frame.style.setProperty('--voy', '0px');
+        if (narrow) {
+          const heroEl = frame.querySelector('.vx-hero');
+          if (heroEl) {
+            const hb = heroEl.getBoundingClientRect().bottom - r.top;
+            OY = Math.max(0, (H - hb) / 2 - 10);
+            frame.style.setProperty('--voy', OY + 'px');
+          }
+        }
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        cv.width = Math.max(1, Math.round(W * dpr));
+        cv.height = Math.max(1, Math.round(H * dpr));
+        glow.width = Math.max(1, Math.round(W * 0.32));
+        glow.height = Math.max(1, Math.round(H * 0.32));
+        draw(clock());
+      }
+
+      layout();
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(layout).observe(frame);
+      }
+      window.addEventListener('resize', layout, { passive: true });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(layout).catch(() => {});
+      }
+
+      if (RM) {
+        draw(0);
+        type(0);
+        return;
+      }
+
+      let inView = true;
+      let rafId = null;
+
+      function tick() {
+        if (!inView || document.hidden) {
+          rafId = null;
+          return;
+        }
+        const t = clock();
+        px += (tpx - px) * 0.05;
+        py += (tpy - py) * 0.05;
+        draw(t);
+        type(t);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function startLoop() {
+        if (rafId === null && inView && !document.hidden) {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(entries => {
+          inView = Boolean(entries[0] && entries[0].isIntersecting);
+          if (inView) startLoop();
+        }, { rootMargin: '120px 0px' }).observe(frame);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) startLoop();
+      });
+
+      startLoop();
+    }
+
+    /* =========================================================================
+       3C. ACETERNITY COVER COMPONENT (Beams + SparklesCore + Warp Speed Hover)
+       ========================================================================= */
+    function initAceternityCover() {
+      const cover = document.getElementById('forge-cover');
+      if (!cover) return;
+
+      const beamsLayer = cover.querySelector('.ac-beams-layer');
+      const canvases = Array.from(cover.querySelectorAll('.ac-sparkles-canvas'));
+      const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let hovered = false;
+      let beams = [];
+      let particles = [];
+      let rafId = null;
+      let inView = true;
+
+      function buildBeams() {
+        const w = Math.max(80, Math.round(cover.clientWidth));
+        const h = Math.max(24, Math.round(cover.clientHeight));
+        const count = Math.max(3, Math.floor(h / 10));
+        beamsLayer.innerHTML = '';
+        beams = [];
+
+        for (let i = 0; i < count; i++) {
+          const top = (i + 1) * (h / (count + 1));
+          const gradId = `ac-beam-grad-${i}-${Math.floor(Math.random() * 10000)}`;
+          const svgNS = 'http://www.w3.org/2000/svg';
+          const svg = document.createElementNS(svgNS, 'svg');
+          svg.setAttribute('width', String(w));
+          svg.setAttribute('height', '1');
+          svg.setAttribute('viewBox', `0 0 ${w} 1`);
+          svg.setAttribute('fill', 'none');
+          svg.classList.add('ac-beam-svg');
+          svg.style.top = `${top}px`;
+
+          const path = document.createElementNS(svgNS, 'path');
+          path.setAttribute('d', `M0 0.5H${w}`);
+          path.setAttribute('stroke', `url(#${gradId})`);
+
+          const defs = document.createElementNS(svgNS, 'defs');
+          const grad = document.createElementNS(svgNS, 'linearGradient');
+          grad.setAttribute('id', gradId);
+          grad.setAttribute('gradientUnits', 'userSpaceOnUse');
+          grad.setAttribute('y1', '0');
+          grad.setAttribute('y2', '0');
+
+          const stops = [
+            { offset: '0%', color: '#2EB9DF', opacity: '0' },
+            { offset: '50%', color: '#3b82f6', opacity: '1' },
+            { offset: '100%', color: '#3b82f6', opacity: '0' }
+          ];
+          stops.forEach(st => {
+            const s = document.createElementNS(svgNS, 'stop');
+            s.setAttribute('offset', st.offset);
+            s.setAttribute('stop-color', st.color);
+            s.setAttribute('stop-opacity', st.opacity);
+            grad.appendChild(s);
+          });
+
+          defs.appendChild(grad);
+          svg.appendChild(path);
+          svg.appendChild(defs);
+          beamsLayer.appendChild(svg);
+
+          beams.push({
+            grad,
+            width: w,
+            idleDuration: Math.random() * 2 + 1,
+            idleDelay: Math.random() * 2 + 1,
+            hoverDelay: Math.random() * 0.8 + 0.2,
+            hoverRepeatDelay: Math.random() * 1 + 1,
+            phase: Math.random() * 3
+          });
+        }
+      }
+
+      function initSparkles() {
+        const w = Math.max(80, Math.round(cover.clientWidth));
+        const h = Math.max(24, Math.round(cover.clientHeight));
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const count = Math.max(55, Math.min(140, Math.round((w * h) / 70)));
+
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 0.4 + Math.random() * 0.75,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          op: 0.15 + Math.random() * 0.85,
+          opSpeed: (Math.random() * 0.025 + 0.01) * (Math.random() > 0.5 ? 1 : -1)
+        }));
+
+        canvases.forEach(cv => {
+          cv.width = Math.round(w * dpr);
+          cv.height = Math.round(h * dpr);
         });
       }
+
+      function drawSparkles() {
+        const w = Math.max(80, Math.round(cover.clientWidth));
+        const h = Math.max(24, Math.round(cover.clientHeight));
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0) p.x = w; else if (p.x > w) p.x = 0;
+          if (p.y < 0) p.y = h; else if (p.y > h) p.y = 0;
+          p.op += p.opSpeed;
+          if (p.op >= 1 || p.op <= 0.1) p.opSpeed *= -1;
+        }
+
+        canvases.forEach(cv => {
+          const ctx = cv.getContext('2d');
+          if (!ctx) return;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+          for (const p of particles) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.1, Math.min(1, p.op)).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      }
+
+      const startTime = performance.now();
+      function frameLoop(now) {
+        if (!inView || document.hidden) {
+          rafId = null;
+          return;
+        }
+        const elapsed = (now - startTime) / 1000;
+
+        for (const b of beams) {
+          const dur = hovered ? 0.5 : b.idleDuration;
+          const repDelay = hovered ? b.hoverRepeatDelay * 0.45 : b.idleDelay;
+          const cycle = dur + repDelay;
+          const local = (elapsed + b.phase) % cycle;
+          if (local <= dur) {
+            const p = local / dur;
+            const span = hovered ? 0.14 : 0.08;
+            const x1 = (-0.05 + p * 1.15) * b.width;
+            const x2 = x1 - span * b.width;
+            b.grad.setAttribute('x1', x1.toFixed(1));
+            b.grad.setAttribute('x2', x2.toFixed(1));
+          } else {
+            b.grad.setAttribute('x1', String(-b.width));
+            b.grad.setAttribute('x2', String(-b.width));
+          }
+        }
+
+        if (hovered) {
+          drawSparkles();
+        }
+        rafId = requestAnimationFrame(frameLoop);
+      }
+
+      function startCoverLoop() {
+        if (RM) return;
+        if (rafId === null && inView && !document.hidden) {
+          rafId = requestAnimationFrame(frameLoop);
+        }
+      }
+
+      const setHover = (val) => {
+        hovered = val;
+        cover.classList.toggle('is-hovered', hovered);
+        if (hovered) {
+          drawSparkles();
+          startCoverLoop();
+        }
+      };
+
+      cover.addEventListener('mouseenter', () => setHover(true));
+      cover.addEventListener('mouseleave', () => setHover(false));
+      cover.addEventListener('focus', () => setHover(true));
+      cover.addEventListener('blur', () => setHover(false));
+      cover.addEventListener('click', () => setHover(!hovered));
+
+      buildBeams();
+      initSparkles();
+      drawSparkles();
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => {
+          buildBeams();
+          initSparkles();
+        }).observe(cover);
+      }
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(entries => {
+          inView = Boolean(entries[0] && entries[0].isIntersecting);
+          if (inView) startCoverLoop();
+        }, { rootMargin: '80px 0px' }).observe(cover);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) startCoverLoop();
+      });
+
+      startCoverLoop();
     }
 
     /* =========================================================================
@@ -3256,6 +4118,8 @@
         initTheme();
         initNavigation();
         initMacbookScroll();
+        initVortexShowcase();
+        initAceternityCover();
 
         renderDeptFilters();
         updateDeptSpotlight(false);
